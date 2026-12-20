@@ -61,7 +61,7 @@ export function platformList(): PlatformInfo[] {
 }
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-export const USERNAME_RE = /^[\p{L}\p{N}._\- ]{1,40}$/u;
+export const USERNAME_RE = /^[\p{L}\p{N}._-]{1,40}$/u;
 export const PHONE_RE = /^\+?[\d\s().-]{7,20}$/;
 
 export function phoneDigits(raw: string) {

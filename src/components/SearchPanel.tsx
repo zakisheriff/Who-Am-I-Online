@@ -52,7 +52,7 @@ export default function SearchPanel({
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (running) return onStop();
-    const v = q.trim().replace(/^@/, "");
+    let v = q.trim().replace(/^@/, "");
     if (!v) return setErr(mode === "email" ? "Enter an email" : mode === "phone" ? "Enter a phone number" : "Enter a username");
     const digits = v.replace(/\D/g, "");
     const looksPhone = PHONE.test(v) && digits.length >= 7 && digits.length <= 15 && (v.startsWith("+") || mode === "phone");
@@ -61,6 +61,11 @@ export default function SearchPanel({
     if (kind === "email" && !EMAIL.test(v)) return setErr("That email doesn't look right");
     if (kind === "phone" && (!PHONE.test(v) || digits.length < 7 || digits.length > 15))
       return setErr("Enter a valid phone number like +14155550123");
+    // Usernames can't contain spaces: "zaki sheriff" searches as "zakisheriff".
+    if (kind === "username" && /\s/.test(v)) {
+      v = v.replace(/\s+/g, "");
+      setQ(v);
+    }
     if (kind === "username" && v.length > 40) return setErr("Usernames are 40 characters max");
     setErr("");
     if (kind !== mode) setMode(kind);

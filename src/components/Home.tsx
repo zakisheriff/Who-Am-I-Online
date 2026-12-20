@@ -15,7 +15,7 @@ export default function Home({ platforms }: { platforms: number }) {
   const router = useRouter();
   const pathname = usePathname();
   const { state, start, stop } = useSearch();
-  const urlQuery = params.get("u") ?? params.get("e") ?? params.get("p") ?? "";
+  const urlQuery = (params.get("u")?.replace(/\s+/g, "") || params.get("e")) ?? params.get("p") ?? "";
   const urlMode: Mode = params.get("e") ? "email" : params.get("p") ? "phone" : "username";
   const booted = useRef(false);
 

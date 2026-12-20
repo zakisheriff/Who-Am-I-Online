@@ -11,7 +11,8 @@ export async function POST(req: Request) {
     return Response.json({ error: "Invalid JSON" }, { status: 400 });
   }
   const mode: Mode = body.mode === "email" ? "email" : body.mode === "phone" ? "phone" : "username";
-  const query = typeof body.query === "string" ? body.query.trim().replace(/^@/, "") : "";
+  const raw = typeof body.query === "string" ? body.query.trim().replace(/^@/, "") : "";
+  const query = mode === "username" ? raw.replace(/\s+/g, "") : raw;
   const valid =
     mode === "email"
       ? EMAIL_RE.test(query)
