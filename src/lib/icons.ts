@@ -11,8 +11,18 @@ for (const i of all) {
   byName.set(i.slug, i);
 }
 
+function find(name: string, key?: string): SI | undefined {
+  if (key && byKey[key]?.path) return byKey[key];
+  return byName.get(norm(name)) ?? byName.get(norm(name.split(/[\s(·]/)[0]));
+}
+
 /** SVG path for a platform, from an explicit simple-icons key or a fuzzy name match. */
 export function glyphFor(name: string, key?: string): string | undefined {
-  if (key && byKey[key]?.path) return byKey[key].path;
-  return byName.get(norm(name))?.path ?? byName.get(norm(name.split(/[\s(·]/)[0]))?.path;
+  return find(name, key)?.path;
+}
+
+/** The platform's own brand colour, as #rrggbb. */
+export function brandFor(name: string, key?: string): string | undefined {
+  const hex = find(name, key)?.hex;
+  return hex ? `#${hex}` : undefined;
 }

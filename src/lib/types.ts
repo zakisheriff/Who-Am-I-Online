@@ -27,6 +27,8 @@ export type Profile = {
   icon?: string;
   /** SVG path data for the platform mark. */
   glyph?: string;
+  /** Brand colour of the platform logo, as #rrggbb. */
+  brand?: string;
   username?: string;
   name?: string;
   avatar?: string;
