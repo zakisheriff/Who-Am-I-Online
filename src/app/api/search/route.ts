@@ -1,7 +1,10 @@
 import { EMAIL_RE, PHONE_RE, USERNAME_RE, phoneDigits, runSearch } from "@/lib/engine";
+import { takeSlot, visitorKey } from "@/lib/ratelimit";
 import type { Mode, StreamEvent } from "@/lib/types";
 
-export const maxDuration = 300;
+/** A search stops itself after SEARCH_BUDGET_MS; this leaves headroom to close the stream. */
+export const maxDuration = 75;
+const SEARCH_BUDGET_MS = 60_000;
 
 export async function POST(req: Request) {
   let body: { query?: unknown; mode?: unknown };
@@ -29,13 +32,32 @@ export async function POST(req: Request) {
     return Response.json({ error: message }, { status: 400 });
   }
 
+  const slot = takeSlot(visitorKey(req));
+  if (!slot.ok) {
+    return Response.json({ error: slot.message }, { status: 429, headers: { "Retry-After": String(slot.retryAfter) } });
+  }
+
   const ctrl = new AbortController();
   req.signal.addEventListener("abort", () => ctrl.abort());
+  let timedOut = false;
+  const budget = setTimeout(() => {
+    timedOut = true;
+    ctrl.abort();
+  }, SEARCH_BUDGET_MS);
+  ctrl.signal.addEventListener("abort", () => {
+    clearTimeout(budget);
+    slot.release();
+  });
   const enc = new TextEncoder();
 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
+      const started = Date.now();
+      let checked = 0;
+      let found = 0;
       const emit = (e: StreamEvent) => {
+        if (e.type === "progress") checked = e.checked;
+        else if (e.type === "hit") found++;
         try {
           controller.enqueue(enc.encode(`${JSON.stringify(e)}\n`));
         } catch {
@@ -44,9 +66,13 @@ export async function POST(req: Request) {
       };
       try {
         await runSearch({ query, mode, signal: ctrl.signal, emit });
+        // Hitting the time budget aborts the search, which then sends no "done": send it here.
+        if (timedOut) emit({ type: "done", checked, found, ms: Date.now() - started });
       } catch (err) {
         emit({ type: "error", message: err instanceof Error ? err.message : "Search failed" });
       } finally {
+        clearTimeout(budget);
+        slot.release();
         try {
           controller.close();
         } catch {}
