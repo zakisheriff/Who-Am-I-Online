@@ -38,6 +38,8 @@ const SUB = /^[a-z0-9-]{2,40}$/i;
 
 export const SITES: SiteDef[] = [
   // social
+  { id: "sharechat", name: "ShareChat", category: "social", icon: "siSharechat", url: "https://sharechat.com/profile/{u}", pattern: WD, known: "manichow" },
+  { id: "lofter", name: "LOFTER", category: "social", url: "https://{u}.lofter.com/", pattern: SUB, anyUrl: true, meta: false, known: "manichow" },
   { id: "pinterest", name: "Pinterest", category: "social", icon: "siPinterest", url: "https://www.pinterest.com/{u}/", probe: "https://www.pinterest.com/{u}/feed.rss", present: ["<rss"], meta: false, pattern: W, known: "marthastewart" },
   { id: "youtube", name: "YouTube", category: "video", icon: "siYoutube", url: "https://www.youtube.com/@{u}", pattern: WD, known: "mkbhd" },
   { id: "telegram", name: "Telegram", category: "social", icon: "siTelegram", url: "https://t.me/{u}", present: ["tgme_page_title"], pattern: /^[a-z][a-z0-9_]{4,31}$/i, known: "durov" },
@@ -56,6 +58,7 @@ export const SITES: SiteDef[] = [
   { id: "rumble", name: "Rumble", category: "video", icon: "siRumble", url: "https://rumble.com/user/{u}", pattern: W, known: "rumble" },
 
   // music
+  { id: "smule", name: "Smule", category: "music", icon: "siSmule", url: "https://www.smule.com/{u}", absent: ["Page Not Found"], pattern: WD, known: "manichow" },
   { id: "soundcloud", name: "SoundCloud", category: "music", icon: "siSoundcloud", url: "https://soundcloud.com/{u}", pattern: WD, known: "skrillex" },
   { id: "mixcloud", name: "Mixcloud", category: "music", icon: "siMixcloud", url: "https://www.mixcloud.com/{u}/", probe: "https://api.mixcloud.com/{u}/", meta: false, pattern: WD, known: "mixcloud" },
   { id: "genius", name: "Genius", category: "music", icon: "siGenius", url: "https://genius.com/{u}", pattern: WD, known: "kanyewest" },
@@ -77,6 +80,7 @@ export const SITES: SiteDef[] = [
   { id: "habr", name: "Habr", category: "writing", icon: "siHabr", url: "https://habr.com/en/users/{u}/", pattern: WD, known: "boomburum" },
 
   // developer
+  { id: "poe", name: "Poe", category: "dev", icon: "siPoe", url: "https://poe.com/{u}", present: [" - Poe</title>"], pattern: WD, known: "manichow" },
   { id: "replicate", name: "Replicate", category: "dev", icon: "siReplicate", url: "https://replicate.com/{u}", pattern: WD, known: "zeke" },
   { id: "pypi", name: "PyPI", category: "dev", icon: "siPypi", url: "https://pypi.org/user/{u}/", pattern: WD, known: "kennethreitz" },
   { id: "codepen", name: "CodePen", category: "dev", icon: "siCodepen", url: "https://codepen.io/{u}", pattern: WD, known: "chriscoyier" },
@@ -107,4 +111,7 @@ export const SITES: SiteDef[] = [
 
   // shopping
   { id: "poshmark", name: "Poshmark", category: "shopping", icon: "siPoshmark", url: "https://poshmark.com/closet/{u}", pattern: WD, known: "poshmark" },
+  // adult
+  { id: "pornhub", name: "Pornhub", category: "adult", icon: "siPornhub", url: "https://www.pornhub.com/users/{u}", present: ["'s Profile - Pornhub", "&#039;s Profile - Pornhub"], pattern: WD, known: "manichow" },
+  { id: "eporner", name: "Eporner", category: "adult", url: "https://www.eporner.com/profile/{u}/", pattern: WD, known: "manichow" },
 ];
