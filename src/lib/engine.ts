@@ -9,7 +9,18 @@ import { probe } from "./probe";
 import { SITES } from "./sites";
 import type { Category, Mode, Profile, StreamEvent } from "./types";
 
-type Task = { key: string; platform: string; category: Category; url?: string; run: (signal: AbortSignal) => Promise<Profile | null> };
+type Task = {
+  key: string;
+  platform: string;
+  category: Category;
+  url?: string;
+  run: (signal: AbortSignal) => Promise<Profile | null>;
+  /** The same check for a username that cannot exist. A match means the site answers yes to everything. */
+  control?: (signal: AbortSignal) => Promise<Profile | null>;
+};
+
+/** A fresh random name per search, so sites cannot special-case it. */
+const ghostName = () => `zq${Math.random().toString(36).slice(2, 10).replace(/[0-9]/g, "x")}`;
 
 const COVERED = new Set<string>([
   ...EXTRACTORS.flatMap((e) => e.hosts),
@@ -24,6 +35,7 @@ export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const USERNAME_RE = /^[\p{L}\p{N}._\- ]{1,40}$/u;
 
 function usernameTasks(u: string): Task[] {
+  const ghost = ghostName();
   return [
     ...EXTRACTORS.map(({ x }) => ({
       key: x.id,
@@ -31,8 +43,8 @@ function usernameTasks(u: string): Task[] {
       category: x.category,
       run: (signal: AbortSignal) => (x.pattern && !x.pattern.test(u) ? Promise.resolve(null) : x.run(u, { signal })),
     })),
-    ...SITES.map((s) => ({ key: s.id, platform: s.name, category: s.category, url: s.url.replace("{u}", encodeURIComponent(u)), run: (signal: AbortSignal) => probe(s, u, signal) })),
-    ...CATALOG_TASKS.map((e) => ({ key: `c:${e.n}`, platform: e.n, category: e.g as Category, url: e.u.replace("{u}", encodeURIComponent(u)), run: (signal: AbortSignal) => checkCatalog(e, u, signal) })),
+    ...SITES.map((s) => ({ key: s.id, platform: s.name, category: s.category, url: s.url.replace("{u}", encodeURIComponent(u)), run: (signal: AbortSignal) => probe(s, u, signal), control: (signal: AbortSignal) => probe(s, ghost, signal) })),
+    ...CATALOG_TASKS.map((e) => ({ key: `c:${e.n}`, platform: e.n, category: e.g as Category, url: e.u.replace("{u}", encodeURIComponent(u)), run: (signal: AbortSignal) => checkCatalog(e, u, signal), control: (signal: AbortSignal) => checkCatalog(e, ghost, signal) })),
   ];
 }
 
@@ -112,6 +124,13 @@ export async function runSearch(opts: {
       const trace = { blocked: false };
       try {
         p = await checkTrace.run(trace, () => t.run(signal));
+        if (p && t.control && !signal.aborted) {
+          const fake = await t.control(signal).catch(() => null);
+          if (fake) {
+            p = null;
+            trace.blocked = true;
+          }
+        }
       } catch {
         p = null;
       }
