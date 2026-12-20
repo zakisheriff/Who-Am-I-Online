@@ -6,10 +6,10 @@ import { createHash } from "node:crypto";
  * Instances are short-lived and not shared, so this is a brake on abuse,
  * not an exact quota.
  */
-const WINDOW_MS = 10 * 60_000;
-const MAX_PER_WINDOW = 8;
-const MAX_ACTIVE_PER_VISITOR = 1;
-const MAX_ACTIVE_TOTAL = 12;
+const WINDOW_MS = 2 * 60_000;
+const MAX_PER_WINDOW = 20;
+const MAX_ACTIVE_PER_VISITOR = 2;
+const MAX_ACTIVE_TOTAL = 24;
 
 const salt = Math.random().toString(36);
 const visitors = new Map<string, { starts: number[]; active: number }>();
@@ -31,7 +31,8 @@ export function takeSlot(key: string): Slot {
   if (v.active >= MAX_ACTIVE_PER_VISITOR) return { ok: false, message: "A search is already running. Let it finish or stop it first.", retryAfter: 30 };
   if (v.starts.length >= MAX_PER_WINDOW) {
     const retryAfter = Math.ceil((WINDOW_MS - (now - v.starts[0])) / 1000);
-    return { ok: false, message: `That's a lot of searches. Try again in ${Math.ceil(retryAfter / 60)} min.`, retryAfter };
+    const wait = retryAfter < 60 ? `${retryAfter}s` : `${Math.ceil(retryAfter / 60)} min`;
+    return { ok: false, message: `That's a lot of searches. Try again in ${wait}.`, retryAfter };
   }
 
   v.starts.push(now);
