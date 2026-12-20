@@ -32,13 +32,13 @@ export default function MatrixRain({ className = "" }: { className?: string }) {
     let cols: Column[] = [];
     let raf = 0;
     let last = 0;
-    const base = 18;
+    const base = 16;
 
     const makeColumn = (initial: boolean): Column => {
       const size = Math.random() < 0.15 ? base + 6 : Math.random() < 0.3 ? base - 6 : base;
-      const length = 8 + ((Math.random() * 26) | 0);
+      const length = 12 + ((Math.random() * 30) | 0);
       return {
-        y: initial ? Math.random() * -height * 1.2 : -length * size,
+        y: initial ? Math.random() * height * 1.6 - height * 0.4 : -length * size * Math.random(),
         speed: 0.35 + Math.random() * 0.9,
         size,
         length,
