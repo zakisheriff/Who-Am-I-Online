@@ -4,6 +4,7 @@ import { EXTRACTORS } from "./extractors";
 import { github } from "./extractors/github";
 import { gravatarProfile, type GravatarEntry } from "./extractors/gravatar";
 import { getJson } from "./http";
+import { glyphFor } from "./icons";
 import { probe } from "./probe";
 import { SITES } from "./sites";
 import type { Mode, Profile, StreamEvent } from "./types";
@@ -113,6 +114,7 @@ export async function runSearch(opts: {
         if (!seen.has(dedupe)) {
           seen.add(dedupe);
           found++;
+          p.glyph = glyphFor(p.platform, p.icon);
           emit({ type: "hit", profile: p });
         }
       }
