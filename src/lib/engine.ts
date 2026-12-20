@@ -5,6 +5,7 @@ import { github } from "./extractors/github";
 import { gravatarProfile, type GravatarEntry } from "./extractors/gravatar";
 import { checkTrace, getJson } from "./http";
 import { glyphFor } from "./icons";
+import { placeName } from "./place";
 import { probe } from "./probe";
 import { SITES } from "./sites";
 import type { Category, Mode, Profile, StreamEvent } from "./types";
@@ -154,6 +155,7 @@ export async function runSearch(opts: {
           seen.add(dedupe);
           found++;
           p.glyph = glyphFor(p.platform, p.icon);
+          if (p.location) p.location = placeName(p.location);
           emit({ type: "hit", profile: p });
         }
       }
