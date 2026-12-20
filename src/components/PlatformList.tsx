@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { GlassInput, GlassSegmented } from "@zakisheriff/liquid-glass";
+import { GlassInput } from "@zakisheriff/liquid-glass";
 import type { PlatformInfo } from "@/lib/engine";
 import { CATEGORY_LABEL } from "@/lib/format";
 
@@ -23,14 +23,21 @@ export default function PlatformList({ items }: { items: PlatformInfo[] }) {
       <div className="max-w-md">
         <GlassInput type="search" value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ("")} placeholder="Find a platform" aria-label="Find a platform" />
       </div>
-      <div className="-mx-5 mt-4 overflow-x-auto px-5 pb-1">
-        <GlassSegmented
-          size="sm"
-          aria-label="Category"
-          options={tabs.map((c) => (c === "all" ? `All ${items.length}` : `${CATEGORY_LABEL[c] ?? c} ${counts.find(([k]) => k === c)?.[1]}`))}
-          value={tab}
-          onChange={setTab}
-        />
+      <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Category">
+        {tabs.map((c, i) => (
+          <button
+            key={c}
+            role="tab"
+            aria-selected={i === tab}
+            onClick={() => setTab(i)}
+            className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
+              i === tab ? "border-accent bg-accent text-on-accent" : "border-line text-ink-dim hover:border-line-strong hover:text-accent"
+            }`}
+          >
+            {c === "all" ? "All" : (CATEGORY_LABEL[c] ?? c)}{" "}
+            <span className="opacity-70">{c === "all" ? items.length : counts.find(([k]) => k === c)?.[1]}</span>
+          </button>
+        ))}
       </div>
       <p className="mt-4 text-xs text-ink-mute">{shown.length.toLocaleString("en-US")} shown</p>
       <ul className="mt-2 grid grid-cols-1 gap-x-6 text-sm sm:grid-cols-2 lg:grid-cols-4">
