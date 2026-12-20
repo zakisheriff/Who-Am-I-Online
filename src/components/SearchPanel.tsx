@@ -76,7 +76,7 @@ export default function SearchPanel({
   const tint = useTheme() === "battleworld" ? "#b8862c" : "#00ff41";
 
   return (
-    <form onSubmit={submit} className="mx-auto w-full max-w-xl" role="search">
+    <form onSubmit={submit} className="mx-auto w-full max-w-xl" role="search" autoComplete="off">
       <div className="mb-3 flex justify-center">
         <GlassSegmented
           aria-label="Search by"
@@ -96,7 +96,11 @@ export default function SearchPanel({
           <GlassInput
             key={tint}
             ref={input}
-            type="text"
+            type="search"
+            name="q"
+            data-1p-ignore=""
+            data-lpignore="true"
+            data-form-type="other"
             value={q}
             onChange={(e) => {
               setQ(e.target.value);
@@ -110,7 +114,7 @@ export default function SearchPanel({
             spellCheck={false}
             enterKeyHint="search"
             placeholder={current.placeholder}
-            aria-label={current.label}
+            aria-label={`Search by ${current.label.toLowerCase()}`}
             aria-invalid={!!err}
             readOnly={running}
             tint={tint}
