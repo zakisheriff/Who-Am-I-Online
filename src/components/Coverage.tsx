@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { GlassSegmented } from "@zakisheriff/liquid-glass";
 import type { Miss, SearchState } from "@/hooks/useSearch";
 import { CATEGORY_LABEL } from "@/lib/format";
 
@@ -43,7 +42,21 @@ export default function Coverage({ state }: { state: SearchState }) {
       {open && (
         <div className="mt-4">
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            <GlassSegmented size="sm" aria-label="Show" options={[...TABS]} value={tab} onChange={setTab} />
+            <div className="flex w-full flex-wrap gap-2" role="tablist" aria-label="Show">
+              {TABS.map((t, i) => (
+                <button
+                  key={t}
+                  role="tab"
+                  aria-selected={i === tab}
+                  onClick={() => setTab(i)}
+                  className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
+                    i === tab ? "border-accent bg-accent text-on-accent" : "border-line text-ink-dim hover:border-line-strong hover:text-accent"
+                  }`}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
