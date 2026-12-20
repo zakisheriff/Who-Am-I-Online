@@ -25,10 +25,20 @@ const vt = localFont({
   src: "../../node_modules/@fontsource/vt323/files/vt323-latin-400-normal.woff2",
 });
 
-const bebas = localFont({
-  variable: "--font-bebas",
+const anton = localFont({
+  variable: "--font-anton",
   display: "swap",
-  src: "../../node_modules/@fontsource/bebas-neue/files/bebas-neue-latin-400-normal.woff2",
+  src: "../../node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2",
+});
+
+const oswald = localFont({
+  variable: "--font-oswald",
+  display: "swap",
+  src: [
+    { path: "../../node_modules/@fontsource/oswald/files/oswald-latin-400-normal.woff2", weight: "400" },
+    { path: "../../node_modules/@fontsource/oswald/files/oswald-latin-500-normal.woff2", weight: "500" },
+    { path: "../../node_modules/@fontsource/oswald/files/oswald-latin-600-normal.woff2", weight: "600" },
+  ],
 });
 
 export const metadata: Metadata = {
@@ -66,7 +76,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-skin="matrix"
       data-theme="dark"
       suppressHydrationWarning
-      className={`${jetbrains.variable} ${vt.variable} ${bebas.variable} h-full`}
+      className={`${jetbrains.variable} ${vt.variable} ${anton.variable} ${oswald.variable} h-full`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
