@@ -36,7 +36,7 @@
   --ink-dim: #6b604e;
   --ink-mute: #a39880;
   --danger: #b3261e;
-  --glow: 0 1px 0 #fff, 0 2px 0 #e6dfd2, 0 3px 0 #d9d0bf, 0 6px 14px rgba(80, 60, 20, 0.28);
+  --glow: 0 1px 0 #f4f0e8, 0 2px 0 #ddd5c6, 0 3px 0 #d1c7b4, 0 4px 0 #c5b9a3, 0 5px 1px rgba(60, 45, 15, 0.25), 0 10px 22px rgba(70, 50, 15, 0.35);
   --on-accent: #ffffff;
   --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 10px 30px -12px rgba(90, 70, 30, 0.25);
   --scan: transparent;
@@ -100,8 +100,12 @@ select {
 }
 
 [data-theme="battleworld"] .text-glow {
-  color: #fbf9f4;
-  -webkit-text-stroke: 0.5px rgba(120, 100, 60, 0.25);
+  color: #fdfbf6;
+  -webkit-text-stroke: 0.6px rgba(120, 100, 60, 0.35);
+}
+
+[data-theme="battleworld"] h1.text-glow {
+  letter-spacing: 0.03em;
 }
 
 .label-gold {
