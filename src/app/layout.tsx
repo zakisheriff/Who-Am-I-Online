@@ -1,25 +1,30 @@
 import type { Metadata, Viewport } from "next";
-import { Bebas_Neue, JetBrains_Mono, VT323 } from "next/font/google";
+import localFont from "next/font/local";
 import Backdrop from "@/components/Backdrop";
 import { themeBootScript } from "@/lib/theme-boot";
 import "@zakisheriff/liquid-glass/styles.css";
 import "./globals.css";
 
-const jetbrains = JetBrains_Mono({
+const jetbrains = localFont({
   variable: "--font-jetbrains",
-  subsets: ["latin"],
+  display: "swap",
+  src: [
+    { path: "../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2", weight: "400" },
+    { path: "../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-600-normal.woff2", weight: "600" },
+    { path: "../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff2", weight: "700" },
+  ],
 });
 
-const vt = VT323({
+const vt = localFont({
   variable: "--font-vt",
-  weight: "400",
-  subsets: ["latin"],
+  display: "swap",
+  src: "../../node_modules/@fontsource/vt323/files/vt323-latin-400-normal.woff2",
 });
 
-const bebas = Bebas_Neue({
+const bebas = localFont({
   variable: "--font-bebas",
-  weight: "400",
-  subsets: ["latin"],
+  display: "swap",
+  src: "../../node_modules/@fontsource/bebas-neue/files/bebas-neue-latin-400-normal.woff2",
 });
 
 export const metadata: Metadata = {
