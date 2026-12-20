@@ -264,3 +264,72 @@ select {
   --lg-fg-faint: var(--ink-mute);
   --lg-tint-default: rgba(255, 250, 238, 0.45);
 }
+
+/* Battleworld: carved marble in three dimensions */
+[data-skin="battleworld"] {
+  --glow: 0 1px 0 #f1ece2, 0 2px 0 #e4ddcf, 0 3px 0 #d9d0bf, 0 4px 0 #cec3af, 0 5px 0 #c3b7a0, 0 6px 0 #b9ac93,
+    0 7px 1px rgba(60, 45, 15, 0.3), 0 12px 14px rgba(70, 50, 15, 0.28), 0 22px 40px rgba(70, 50, 15, 0.22);
+}
+
+[data-skin="battleworld"] h1.text-glow {
+  transform: perspective(900px) rotateX(14deg);
+  transform-origin: 50% 100%;
+}
+
+[data-skin="battleworld"] .panel {
+  background: linear-gradient(160deg, #fffdf8 0%, #f6f1e7 55%, #efe8da 100%);
+  border: 1px solid rgba(196, 160, 90, 0.35);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -2px 0 rgba(180, 150, 90, 0.18),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.6),
+    0 2px 0 #e3dccd,
+    0 4px 0 #d8cfbd,
+    0 14px 28px -10px rgba(90, 65, 20, 0.35);
+  backdrop-filter: none;
+}
+
+[data-skin="battleworld"] .panel::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0 12% auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #d9ad55, transparent);
+}
+
+[data-skin="battleworld"] .panel {
+  position: relative;
+}
+
+[data-skin="battleworld"] .text-accent {
+  background: linear-gradient(180deg, #e9c46a 0%, #b8862c 55%, #8c6420 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-skin="battleworld"] h1.text-glow.text-accent,
+[data-skin="battleworld"] a .text-glow {
+  background: none;
+  color: #fdfbf6;
+}
+
+.tilt {
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s;
+  transform-style: preserve-3d;
+}
+
+[data-skin="battleworld"] .tilt:hover {
+  transform: perspective(900px) rotateX(3deg) translateY(-4px);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 2px 0 #e3dccd,
+    0 4px 0 #d8cfbd,
+    0 6px 0 #cdc3af,
+    0 26px 40px -14px rgba(90, 65, 20, 0.45);
+}
+
+[data-skin="matrix"] .tilt:hover {
+  box-shadow: 0 0 0 1px var(--line-strong), 0 0 28px rgba(0, 255, 65, 0.18);
+}
