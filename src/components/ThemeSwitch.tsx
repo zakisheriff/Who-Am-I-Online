@@ -1,13 +1,14 @@
 "use client";
 
-import { THEMES, setTheme, useTheme } from "@/lib/theme";
+import { THEMES, setTheme, useMounted, useTheme } from "@/lib/theme";
 
 export default function ThemeSwitch() {
   const theme = useTheme();
+  const mounted = useMounted();
   return (
     <div role="radiogroup" aria-label="Theme" className="panel flex rounded-md p-0.5 text-xs">
       {THEMES.map((t) => {
-        const on = t.id === theme;
+        const on = mounted && t.id === theme;
         return (
           <button
             key={t.id}

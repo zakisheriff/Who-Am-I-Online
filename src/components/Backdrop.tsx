@@ -2,10 +2,12 @@
 
 import MatrixRain from "./MatrixRain";
 import MarbleBackdrop from "./MarbleBackdrop";
-import { useTheme } from "@/lib/theme";
+import { useMounted, useTheme } from "@/lib/theme";
 
 export default function Backdrop() {
   const theme = useTheme();
+  const mounted = useMounted();
+  if (!mounted) return null;
   return (
     <div className="pointer-events-none fixed inset-0 z-0">
       {theme === "battleworld" ? (
