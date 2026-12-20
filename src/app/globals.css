@@ -363,3 +363,12 @@ select {
   background: none;
   color: var(--accent);
 }
+
+/* Search button living inside the field */
+.lg-input__trailing:has(> button) {
+  display: flex;
+  align-items: center;
+  height: auto;
+  align-self: center;
+  margin-right: 0.35rem;
+}

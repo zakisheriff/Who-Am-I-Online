@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Mode } from "@/lib/types";
-import { GlassButton, GlassInput, GlassSegmented } from "@zakisheriff/liquid-glass";
+import { GlassInput, GlassSegmented } from "@zakisheriff/liquid-glass";
 import { useTheme } from "@/lib/theme";
 import Icon from "./Icon";
 
@@ -80,12 +80,12 @@ export default function SearchPanel({
         />
       </div>
 
-      <div className="flex items-stretch gap-2">
+      <div className="flex items-stretch">
         <div className="min-w-0 flex-1">
           <GlassInput
             key={tint}
             ref={input}
-            type="search"
+            type="text"
             value={q}
             onChange={(e) => {
               setQ(e.target.value);
@@ -103,20 +103,20 @@ export default function SearchPanel({
             aria-invalid={!!err}
             readOnly={running}
             tint={tint}
-            trailing={<kbd className="hidden rounded border border-line px-1.5 text-xs text-ink-mute sm:block">/</kbd>}
+            trailing={
+              <button
+                type="submit"
+                aria-label={running ? "Stop search" : "Search"}
+                title={running ? "Stop" : "Search"}
+                className={`grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors ${
+                  running ? "bg-danger text-white" : "bg-accent text-on-accent hover:brightness-110"
+                }`}
+              >
+                <Icon name={running ? "stop" : "search"} size={15} />
+              </button>
+            }
           />
         </div>
-        <GlassButton
-          key={tint}
-          type="submit"
-          size="lg"
-          variant="filled"
-          tint={running ? undefined : tint}
-          destructive={running}
-          icon={<Icon name={running ? "stop" : "arrow"} size={15} />}
-        >
-          {running ? "Stop" : "Search"}
-        </GlassButton>
       </div>
       <p className={`mt-2 h-5 text-center text-xs ${err ? "text-danger" : "text-ink-mute"}`} aria-live="polite">
         {err}
