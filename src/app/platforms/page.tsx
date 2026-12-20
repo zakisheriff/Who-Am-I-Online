@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Page from "@/components/Page";
 import PlatformList from "@/components/PlatformList";
-import { platformList, TOTAL_PLATFORMS } from "@/lib/engine";
+import { publicPlatformList, TOTAL_PLATFORMS } from "@/lib/engine";
 
 export const metadata: Metadata = {
   title: "Platforms",
@@ -13,7 +13,7 @@ export default function Platforms() {
   return (
     <Page wide>
       <h1 className="text-glow font-display text-5xl tracking-[var(--display-tracking)] text-accent sm:text-6xl">Platforms</h1>
-      <PlatformList items={platformList()} />
+      <PlatformList items={publicPlatformList()} />
     </Page>
   );
 }

@@ -34,6 +34,22 @@ export const TOTAL_PLATFORMS = EXTRACTORS.length + SITES.length + CATALOG_TASKS.
 
 export type PlatformInfo = { name: string; category: Category; host: string };
 
+const MASK = "abcdefghiklmnoprstuvwxyz";
+
+/** Adult sites keep their place in the public list, with placeholder text in place of the name. */
+export function publicPlatformList(): (PlatformInfo & { hidden?: boolean })[] {
+  return platformList().map((p, i) =>
+    p.category === "adult"
+      ? {
+          name: Array.from({ length: Math.max(6, Math.min(16, p.name.length)) }, (_, j) => MASK[(i * 7 + j * 13) % MASK.length]).join(""),
+          host: "hidden.site",
+          category: p.category,
+          hidden: true,
+        }
+      : p,
+  );
+}
+
 /** Every platform a search checks, for the public list. */
 export function platformList(): PlatformInfo[] {
   const clean = (h: string) => h.replace(/^www\./, "").replace(/\{u\}\.?/, "");
