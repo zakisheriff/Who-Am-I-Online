@@ -3,9 +3,8 @@ import { CATALOG, checkCatalog, hostOf } from "./catalog";
 import { EXTRACTORS } from "./extractors";
 import { github } from "./extractors/github";
 import { gravatarProfile, type GravatarEntry } from "./extractors/gravatar";
-import { checkTrace, get, getJson } from "./http";
+import { checkTrace, getJson } from "./http";
 import { glyphFor } from "./icons";
-import { parseMeta } from "./meta";
 import { placeName } from "./place";
 import { probe } from "./probe";
 import { SITES } from "./sites";
@@ -104,38 +103,13 @@ function emailTasks(email: string): Task[] {
   ];
 }
 
-function phoneTasks(raw: string): Task[] {
-  const digits = phoneDigits(raw);
-  if (digits.length < 7 || digits.length > 15) return [];
-  const e164 = `+${digits}`;
-  return [
-    {
-      key: "telegram-phone",
-      platform: "Telegram (phone)",
-      category: "social",
-      icon: "siTelegram",
-      url: `https://t.me/${e164}`,
-      async run(signal) {
-        const url = `https://t.me/${e164}`;
-        const r = await get(url, { signal, timeout: 8000 });
-        if (!r || r.status !== 200 || !r.text.includes("tgme_page_title")) return null;
-        const m = parseMeta(r.text);
-        const title = m.title?.replace(/^Telegram:\s*/i, "").trim();
-        if (!title || /^contact\s+@/i.test(title) || title.toLowerCase() === "telegram") return null;
-        return {
-          site: "telegram-phone",
-          platform: "Telegram",
-          category: "social",
-          icon: "siTelegram",
-          url,
-          name: title,
-          bio: m.description,
-          avatar: m.image,
-          fields: [{ label: "Phone", value: e164 }],
-        };
-      },
-    } as Task & { icon?: string },
-  ];
+/**
+ * Phone mode checks no sites. Linking a number to a person needs account-recovery
+ * or contact-sync lookups, which would hand anyone a stranger's identity. The
+ * results page shows where numbers get listed and how to remove them instead.
+ */
+function phoneTasks(): Task[] {
+  return [];
 }
 
 export function localPart(email: string) {
@@ -157,7 +131,7 @@ export async function runSearch(opts: {
     const u = localPart(q);
     tasks = [...emailTasks(q), ...(u.length >= 2 ? usernameTasks(u) : [])];
   } else if (mode === "phone") {
-    tasks = phoneTasks(q);
+    tasks = phoneTasks();
   } else {
     tasks = usernameTasks(q.replace(/^@/, ""));
   }
