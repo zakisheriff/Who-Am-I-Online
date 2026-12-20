@@ -1,0 +1,67 @@
+import type { Extractor } from "../checks";
+import { get } from "../http";
+import { decode, parseMeta } from "../meta";
+
+const FB_UA = "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)";
+
+function parseCount(raw: string | undefined): number | undefined {
+  if (!raw) return undefined;
+  const m = raw.trim().match(/^([\d.,]+)\s*([KMB])?$/i);
+  if (!m) return undefined;
+  const n = parseFloat(m[1].replace(/,/g, ""));
+  if (!Number.isFinite(n)) return undefined;
+  const mult = m[2]?.toUpperCase();
+  return Math.round(n * (mult === "B" ? 1e9 : mult === "M" ? 1e6 : mult === "K" ? 1e3 : 1));
+}
+
+export const instagram: Extractor = {
+  id: "instagram",
+  name: "Instagram",
+  category: "social",
+  icon: "siInstagram",
+  pattern: /^[a-z0-9._]{1,30}$/i,
+  async run(u, { signal }) {
+    const url = `https://www.instagram.com/${encodeURIComponent(u)}/`;
+    const r = await get(url, { signal, headers: { "User-Agent": FB_UA }, timeout: 9000 });
+    if (!r || r.status !== 200) return null;
+
+    const m = parseMeta(r.text);
+    const title = m.title ?? "";
+    if (!title || title.toLowerCase() === "instagram" || /page not found|login/i.test(title)) return null;
+    if (!title.toLowerCase().includes(`@${u.toLowerCase()}`) && !r.text.includes(`instagram.com/${u}/`)) return null;
+
+    const nameMatch = title.match(/^(.+?)\s*\(@[^)]+\)/);
+    const name = nameMatch ? decode(nameMatch[1]) : undefined;
+
+    let followers: number | undefined;
+    let following: number | undefined;
+    let posts: number | undefined;
+    let bio: string | undefined;
+
+    if (m.description) {
+      const stats = m.description.match(/([\d.,]+[KMB]?)\s+Followers?,\s*([\d.,]+[KMB]?)\s+Following,\s*([\d.,]+[KMB]?)\s+Posts?/i);
+      if (stats) {
+        followers = parseCount(stats[1]);
+        following = parseCount(stats[2]);
+        posts = parseCount(stats[3]);
+      }
+      const quote = m.description.match(/on Instagram:\s*"([\s\S]*)"\s*$/);
+      if (quote?.[1]) bio = decode(quote[1]);
+    }
+
+    return {
+      site: "instagram",
+      platform: "Instagram",
+      category: "social",
+      icon: "siInstagram",
+      url,
+      username: u,
+      name,
+      avatar: m.image,
+      bio,
+      followers,
+      following,
+      posts,
+    };
+  },
+};
