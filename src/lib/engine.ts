@@ -3,13 +3,13 @@ import { CATALOG, checkCatalog, hostOf } from "./catalog";
 import { EXTRACTORS } from "./extractors";
 import { github } from "./extractors/github";
 import { gravatarProfile, type GravatarEntry } from "./extractors/gravatar";
-import { getJson } from "./http";
+import { checkTrace, getJson } from "./http";
 import { glyphFor } from "./icons";
 import { probe } from "./probe";
 import { SITES } from "./sites";
-import type { Mode, Profile, StreamEvent } from "./types";
+import type { Category, Mode, Profile, StreamEvent } from "./types";
 
-type Task = { key: string; run: (signal: AbortSignal) => Promise<Profile | null> };
+type Task = { key: string; platform: string; category: Category; url?: string; run: (signal: AbortSignal) => Promise<Profile | null> };
 
 const COVERED = new Set<string>([
   ...EXTRACTORS.flatMap((e) => e.hosts),
@@ -27,10 +27,12 @@ function usernameTasks(u: string): Task[] {
   return [
     ...EXTRACTORS.map(({ x }) => ({
       key: x.id,
+      platform: x.name,
+      category: x.category,
       run: (signal: AbortSignal) => (x.pattern && !x.pattern.test(u) ? Promise.resolve(null) : x.run(u, { signal })),
     })),
-    ...SITES.map((s) => ({ key: s.id, run: (signal: AbortSignal) => probe(s, u, signal) })),
-    ...CATALOG_TASKS.map((e) => ({ key: `c:${e.n}`, run: (signal: AbortSignal) => checkCatalog(e, u, signal) })),
+    ...SITES.map((s) => ({ key: s.id, platform: s.name, category: s.category, url: s.url.replace("{u}", encodeURIComponent(u)), run: (signal: AbortSignal) => probe(s, u, signal) })),
+    ...CATALOG_TASKS.map((e) => ({ key: `c:${e.n}`, platform: e.n, category: e.g as Category, url: e.u.replace("{u}", encodeURIComponent(u)), run: (signal: AbortSignal) => checkCatalog(e, u, signal) })),
   ];
 }
 
@@ -40,6 +42,8 @@ function emailTasks(email: string): Task[] {
   return [
     {
       key: "gravatar-email",
+      platform: "Gravatar (email)",
+      category: "social",
       async run(signal) {
         const r = await getJson<{ entry?: GravatarEntry[] }>(`https://en.gravatar.com/${md5}.json`, {
           signal,
@@ -52,6 +56,8 @@ function emailTasks(email: string): Task[] {
     },
     {
       key: "github-email",
+      platform: "GitHub (email)",
+      category: "dev",
       async run(signal) {
         const token = process.env.GITHUB_TOKEN;
         const r = await getJson<{ items?: { login: string }[] }>(
@@ -103,11 +109,13 @@ export async function runSearch(opts: {
       const t = tasks[i++];
       if (!t) return;
       let p: Profile | null = null;
+      const trace = { blocked: false };
       try {
-        p = await t.run(signal);
+        p = await checkTrace.run(trace, () => t.run(signal));
       } catch {
         p = null;
       }
+      if (!p && !signal.aborted) emit({ type: "miss", platform: t.platform, category: t.category, url: t.url, blocked: trace.blocked });
       checked++;
       if (p && !signal.aborted) {
         const dedupe = p.url.toLowerCase().replace(/\/$/, "");

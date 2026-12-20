@@ -49,5 +49,6 @@ export type StreamEvent =
   | { type: "start"; total: number; query: string; mode: Mode }
   | { type: "progress"; checked: number; total: number }
   | { type: "hit"; profile: Profile }
+  | { type: "miss"; platform: string; category: Category; url?: string; blocked: boolean }
   | { type: "done"; checked: number; found: number; ms: number }
   | { type: "error"; message: string };

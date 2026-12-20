@@ -1,5 +1,10 @@
 import { promises as dns, lookup as sysLookup, type LookupAddress } from "node:dns";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { Agent, fetch as ufetch } from "undici";
+
+/** Per-check record of whether the site refused or failed to answer. */
+export const checkTrace = new AsyncLocalStorage<{ blocked: boolean }>();
+const WALL = /<title>\s*(Just a moment|Attention Required|Client Challenge|Access denied|Vercel Security Checkpoint|DDoS-Guard)/i;
 
 /*
  * Thousands of hosts per search: resolve DNS with c-ares (not the 4-thread libuv pool),
@@ -71,11 +76,17 @@ export async function get(
   opts: Parameters<typeof getOnce>[1] & { retry?: boolean } = {},
 ): Promise<FetchResult | null> {
   const first = await getOnce(url, opts);
-  if (opts.retry === false || opts.signal?.aborted) return first;
-  if (first && first.status !== 429 && first.status < 500) return first;
+  const trace = checkTrace.getStore();
+  const mark = (r: FetchResult | null) => {
+    if (trace && (!r || r.status === 403 || r.status === 429 || r.status >= 500 || WALL.test(r.text.slice(0, 4000)))) trace.blocked = true;
+    else if (trace) trace.blocked = false;
+    return r;
+  };
+  if (opts.retry === false || opts.signal?.aborted) return mark(first);
+  if (first && first.status !== 429 && first.status < 500) return mark(first);
   await new Promise((r) => setTimeout(r, 700 + Math.random() * 600));
-  if (opts.signal?.aborted) return first;
-  return (await getOnce(url, opts)) ?? first;
+  if (opts.signal?.aborted) return mark(first);
+  return mark((await getOnce(url, opts)) ?? first);
 }
 
 async function getOnce(
