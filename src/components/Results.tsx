@@ -6,6 +6,7 @@ import { exportCSV, exportJSON, exportPrint, exportText } from "@/lib/export";
 import { summarize, type Summary } from "@/lib/summary";
 import type { Profile } from "@/lib/types";
 import ProfileCard from "./ProfileCard";
+import Coverage from "./Coverage";
 import Masonry from "./Masonry";
 import { summaryItems } from "./SummaryPanels";
 import Toolbar, { type Sort, type View } from "./Toolbar";
@@ -108,6 +109,7 @@ export default function Results({ state, summary }: { state: SearchState; summar
           ))}
         </div>
       )}
+      <Coverage state={state} />
     </section>
   );
 }
