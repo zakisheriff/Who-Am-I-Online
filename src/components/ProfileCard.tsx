@@ -57,7 +57,7 @@ function ProfileCard({ p, list }: { p: Profile; list?: boolean }) {
   const hasStats = [p.followers, p.following, p.posts, p.likes].some((n) => n !== undefined);
 
   return (
-    <article className={`panel card-in group overflow-hidden rounded-xl ${list ? "mb-3" : ""} transition-colors hover:border-line-strong ${list ? "flex flex-col sm:flex-row" : ""}`}>
+    <article className={`panel card-in tilt group overflow-hidden rounded-xl ${list ? "mb-3" : ""} transition-colors hover:border-line-strong ${list ? "flex flex-col sm:flex-row" : ""}`}>
       {p.banner && !bannerBroken && !list && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={p.banner} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBannerBroken(true)} className="h-20 w-full object-cover opacity-90" />

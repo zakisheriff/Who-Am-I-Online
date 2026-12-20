@@ -6,7 +6,7 @@ import Icon, { type IconName } from "./Icon";
 
 function Panel({ title, icon, count, children, action }: { title: string; icon: IconName; count: number; children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <section className="panel card-in rounded-xl p-3.5">
+    <section className="panel card-in tilt rounded-xl p-3.5">
       <header className="mb-2.5 flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-ink-dim">
         <Icon name={icon} size={12} className="text-accent" />
         {title} <span className="text-ink-mute">({count})</span>
