@@ -34,7 +34,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      data-theme="matrix"
+      data-skin="matrix"
+      data-theme="dark"
       suppressHydrationWarning
       className={`${jetbrains.variable} ${vt.variable} ${bebas.variable} h-full`}
     >

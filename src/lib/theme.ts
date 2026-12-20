@@ -12,12 +12,13 @@ export const THEMES: { id: Theme; label: string }[] = [
 const listeners = new Set<() => void>();
 
 function read(): Theme {
-  const t = document.documentElement.dataset.theme;
+  const t = document.documentElement.dataset.skin;
   return t === "battleworld" ? "battleworld" : "matrix";
 }
 
 export function setTheme(t: Theme) {
-  document.documentElement.dataset.theme = t;
+  document.documentElement.dataset.skin = t;
+  document.documentElement.dataset.theme = t === "battleworld" ? "light" : "dark";
   try {
     localStorage.setItem(KEY, t);
   } catch {}
