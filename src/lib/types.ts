@@ -1,0 +1,48 @@
+export type Mode = "username" | "email";
+
+export type Category =
+  | "social"
+  | "dev"
+  | "gaming"
+  | "music"
+  | "video"
+  | "art"
+  | "writing"
+  | "professional"
+  | "finance"
+  | "shopping"
+  | "community"
+  | "other";
+
+export type Field = { label: string; value: string; href?: string };
+
+export type Profile = {
+  site: string;
+  platform: string;
+  category: Category;
+  url: string;
+  icon?: string;
+  username?: string;
+  name?: string;
+  avatar?: string;
+  banner?: string;
+  bio?: string;
+  location?: string;
+  email?: string;
+  website?: string;
+  followers?: number;
+  following?: number;
+  posts?: number;
+  likes?: number;
+  joined?: string;
+  lastActive?: string;
+  verified?: boolean;
+  fields?: Field[];
+};
+
+export type StreamEvent =
+  | { type: "start"; total: number; query: string; mode: Mode }
+  | { type: "progress"; checked: number; total: number }
+  | { type: "hit"; profile: Profile }
+  | { type: "done"; checked: number; found: number; ms: number }
+  | { type: "error"; message: string };
