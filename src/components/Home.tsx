@@ -46,18 +46,18 @@ export default function Home({ platforms }: { platforms: number }) {
     <main className="relative z-10 flex flex-1 flex-col">
       <section className={`mx-auto w-full max-w-6xl px-5 text-center transition-[padding] duration-500 ${active ? "pt-6" : "pt-[14vh]"}`}>
         <h1
-          className={`text-glow font-display leading-[0.9] tracking-[var(--display-tracking)] text-accent transition-all duration-500 ${
+          className={`text-glow font-display leading-[1.05] tracking-[var(--display-tracking)] text-accent transition-all duration-500 ${
             active ? "text-4xl sm:text-5xl" : "text-6xl sm:text-8xl"
           }`}
         >
           Who am I online?
         </h1>
         {!active && (
-          <p className="mt-4 text-sm text-ink-dim">
+          <p className="mt-6 text-sm text-ink-dim">
             {platforms.toLocaleString("en-US")} platforms
           </p>
         )}
-        <div className="mt-8">
+        <div className="mt-10">
           <SearchPanel running={state.status === "running"} initialQuery={urlQuery} initialMode={urlMode} onSearch={search} onStop={stop} />
         </div>
         <ProgressLine state={state} earliest={summary.earliest} latest={summary.latest} />
