@@ -79,7 +79,31 @@ html {
 
 html[data-skin="battleworld"] {
   color-scheme: light;
-  --font-display-active: var(--font-bebas);
+  --font-display-active: var(--font-anton);
+  --lg-font: var(--font-oswald), system-ui, sans-serif;
+}
+
+/* Battleworld type: carved condensed caps, gold tracked labels */
+[data-skin="battleworld"] body {
+  font-family: var(--font-oswald), system-ui, sans-serif;
+  letter-spacing: 0.02em;
+}
+
+[data-skin="battleworld"] h1.text-glow,
+[data-skin="battleworld"] header a .text-glow,
+[data-skin="battleworld"] header a .text-ink-dim {
+  text-transform: uppercase;
+}
+
+[data-skin="battleworld"] h1.text-glow {
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+[data-skin="battleworld"] .text-accent.uppercase,
+[data-skin="battleworld"] .uppercase.tracking-wider {
+  letter-spacing: 0.24em;
+  font-weight: 500;
 }
 
 body {
