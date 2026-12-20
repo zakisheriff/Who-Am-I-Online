@@ -70,15 +70,36 @@ export function absolutize(src: string | undefined, base: string): string | unde
 
 const GENERIC_TITLE = /^(gifs?|home|profile|user( profile)?|page not found|not found|404|error|loading\.*|welcome|log ?in|sign ?in|sign ?up|untitled)$/i;
 
-export function cleanTitle(title: string | undefined, platform: string): string | undefined {
+/** Titles of search-result pages, never a real profile. */
+export const SEARCH_TITLE = /(\bsearch\b|search results|поиск|результаты поиска|suche|recherche|búsqueda)/i;
+
+const POSSESSIVE = /^(.{2,60}?)(?:'s|’s)\s+(?:profile|closet|channel|page|porn|videos?|photos?|on\b|account|blog|music|stats|playlists?|world|uploads?|portfolio)/i;
+
+export function cleanTitle(title: string | undefined, platform: string, username?: string): string | undefined {
   if (!title) return undefined;
-  let t = title;
+  let t = title.replace(/&#0?39;/g, "'");
+  if (SEARCH_TITLE.test(t)) return undefined;
   const seps = [" | ", " - ", " — ", " – ", " · ", " on ", " • "];
   for (const s of seps) {
     const i = t.lastIndexOf(s);
     if (i > 0 && t.slice(i + s.length).toLowerCase().includes(platform.toLowerCase().split(" ")[0])) t = t.slice(0, i);
   }
-  t = t.replace(/\s*\(@[^)]+\)\s*$/, "").replace(/'s profile$/i, "").replace(/^profile of /i, "").trim();
+  const own = t.match(POSSESSIVE);
+  if (own) t = own[1];
+  t = t
+    .replace(/\s*\(@[^)]+\).*$/, "")
+    .replace(/'s$/i, "")
+    .replace(/^profile of /i, "")
+    .replace(/\s+(profile|user profile|streamer overview.*)$/i, "")
+    .trim();
   if (!t || t.toLowerCase() === platform.toLowerCase() || GENERIC_TITLE.test(t)) return undefined;
+  // A long title with nothing of the username in it is the site's own tagline.
+  if (username) {
+    const norm = (x: string) => x.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]/g, "");
+    const u = norm(username);
+    const n = norm(t);
+    const overlap = u.length >= 4 && (n.includes(u.slice(0, 4)) || u.includes(n.slice(0, 4)));
+    if (!overlap && t.split(/\s+/).length > 4) return undefined;
+  }
   return t.length > 80 ? `${t.slice(0, 77)}…` : t;
 }

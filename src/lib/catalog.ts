@@ -1,6 +1,6 @@
 import raw from "@/data/catalog.json";
 import { get } from "./http";
-import { absolutize, cleanTitle, parseMeta } from "./meta";
+import { absolutize, cleanTitle, parseMeta, SEARCH_TITLE } from "./meta";
 import type { Category, Profile } from "./types";
 
 type Entry = {
@@ -48,6 +48,7 @@ function allowed(e: Entry, u: string) {
 export function catalogMatch(e: Entry, status: number, body: string): boolean {
   const title = parseMeta(body.slice(0, 30_000)).title ?? "";
   if (WALLS.some((w) => title.startsWith(w))) return false;
+  if (SEARCH_TITLE.test(title)) return false;
   if (e.c === "s" || e.c === "r") return status >= 200 && status < 300;
   // message check
   if (status >= 500 || status === 429) return false;
@@ -74,7 +75,7 @@ export async function checkCatalog(e: Entry, username: string, signal: AbortSign
   };
   if (r.text.startsWith("<") || r.text.includes("<head")) {
     const m = parseMeta(r.text);
-    profile.name = cleanTitle(m.title, e.n);
+    profile.name = cleanTitle(m.title, e.n, username);
     if (m.description && m.description.length < 400 && !/sign up|log in|create an account/i.test(m.description)) profile.bio = m.description;
     const img = absolutize(m.image, r.url || target);
     if (img && !GENERIC_IMAGE.test(img)) profile.avatar = img;

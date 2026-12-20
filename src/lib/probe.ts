@@ -1,5 +1,5 @@
 import { get } from "./http";
-import { absolutize, cleanTitle, parseMeta } from "./meta";
+import { absolutize, cleanTitle, parseMeta, SEARCH_TITLE } from "./meta";
 import type { SiteDef } from "./sites";
 import type { Profile } from "./types";
 
@@ -26,6 +26,7 @@ export function matches(site: SiteDef, status: number, finalUrl: string, body: s
   if (site.rejectUrl?.some((s) => finalUrl.includes(s))) return false;
   const title = parseMeta(body.slice(0, site.maxBytes ?? 40_000)).title ?? "";
   if (WALL_TITLES.some((t) => title.startsWith(t)) || site.deadTitles?.includes(title)) return false;
+  if (SEARCH_TITLE.test(title)) return false;
   if (site.absent?.some((s) => body.includes(s))) return false;
   if (site.present && !site.present.some((s) => body.includes(s))) return false;
   return true;
@@ -50,7 +51,7 @@ export async function probe(site: SiteDef, username: string, signal: AbortSignal
 
   if (site.meta !== false) {
     const m = parseMeta(r.text);
-    profile.name = cleanTitle(m.title, site.name);
+    profile.name = cleanTitle(m.title, site.name, username);
     const bio = m.description;
     if (bio && !/sign up|log in|join .* today|create an account/i.test(bio)) profile.bio = bio.length > 400 ? `${bio.slice(0, 397)}…` : bio;
     const img = absolutize(m.image, r.url || target);
