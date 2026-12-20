@@ -7,7 +7,7 @@ import { useTheme } from "@/lib/theme";
 export default function Backdrop() {
   const theme = useTheme();
   return (
-    <div className="fixed inset-0 -z-10">
+    <div className="pointer-events-none fixed inset-0 z-0">
       {theme === "battleworld" ? (
         <MarbleBackdrop />
       ) : (

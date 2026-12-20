@@ -78,7 +78,6 @@ html[data-theme="battleworld"] {
 }
 
 body {
-  background: var(--bg);
   color: var(--ink);
   font-family: var(--font-mono);
   -webkit-font-smoothing: antialiased;
