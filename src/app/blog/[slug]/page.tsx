@@ -87,30 +87,31 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
         ))}
       </nav>
       <JsonLd
-        data={[
-          {
-            "@context": "https://schema.org",
-            "@type": "BlogPosting",
-            headline: post.title,
-            description: post.description,
-            abstract: post.tldr,
-            datePublished: post.date,
-            dateModified: post.date,
-            keywords: post.tags.join(", "),
-            mainEntityOfPage: `${SITE.url}/blog/${post.slug}`,
-            author: { "@type": "Organization", name: SITE.author, url: SITE.url },
-            publisher: { "@type": "Organization", name: SITE.author, url: SITE.url },
-          },
-          ...(post.faq
-            ? [
-                {
-                  "@context": "https://schema.org",
-                  "@type": "FAQPage",
-                  mainEntity: post.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
-                },
-              ]
-            : []),
-        ]}
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "BlogPosting",
+              headline: post.title,
+              description: post.description,
+              abstract: post.tldr,
+              datePublished: post.date,
+              dateModified: post.date,
+              keywords: post.tags.join(", "),
+              mainEntityOfPage: `${SITE.url}/blog/${post.slug}`,
+              author: { "@type": "Organization", name: SITE.author, url: SITE.url },
+              publisher: { "@type": "Organization", name: SITE.author, url: SITE.url },
+            },
+            ...(post.faq
+              ? [
+                  {
+                    "@type": "FAQPage",
+                    mainEntity: post.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+                  },
+                ]
+              : []),
+          ],
+        }}
       />
     </Page>
   );

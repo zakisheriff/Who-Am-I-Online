@@ -85,45 +85,45 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Backdrop />
         {children}
         <JsonLd
-          data={[
-            {
-              "@context": "https://schema.org",
-              "@type": "WebSite",
-              name: SITE.name,
-              url: SITE.url,
-              description: SITE.description,
-              potentialAction: {
-                "@type": "SearchAction",
-                target: { "@type": "EntryPoint", urlTemplate: `${SITE.url}/?u={search_term_string}` },
-                "query-input": "required name=search_term_string",
+          data={{
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "WebSite",
+                name: SITE.name,
+                url: SITE.url,
+                description: SITE.description,
+                potentialAction: {
+                  "@type": "SearchAction",
+                  target: { "@type": "EntryPoint", urlTemplate: `${SITE.url}/?u={search_term_string}` },
+                  "query-input": "required name=search_term_string",
+                },
               },
-            },
-            {
-              "@context": "https://schema.org",
-              "@type": "WebApplication",
-              name: SITE.name,
-              url: SITE.url,
-              applicationCategory: "SecurityApplication",
-              operatingSystem: "Any",
-              isAccessibleForFree: true,
-              offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-              featureList: [
-                "Username search across 250+ top sites",
-                "Email search via public profiles",
-                "Dating, adult, gaming, forum and tech coverage",
-                "Export as report, text, CSV or JSON",
-                "Direct links to delete each account",
-              ],
-            },
-            {
-              "@context": "https://schema.org",
-              "@type": "Organization",
-              name: SITE.author,
-              url: SITE.url,
-              logo: SITE.logo,
-              sameAs: [SITE.repo],
-            },
-          ]}
+              {
+                "@type": "WebApplication",
+                name: SITE.name,
+                url: SITE.url,
+                applicationCategory: "SecurityApplication",
+                operatingSystem: "Any",
+                isAccessibleForFree: true,
+                offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+                featureList: [
+                  "Username search across 250+ top sites",
+                  "Email search via public profiles",
+                  "Dating, adult, gaming, forum and tech coverage",
+                  "Export as report, text, CSV or JSON",
+                  "Direct links to delete each account",
+                ],
+              },
+              {
+                "@type": "Organization",
+                name: SITE.author,
+                url: SITE.url,
+                logo: SITE.logo,
+                sameAs: [SITE.repo],
+              },
+            ],
+          }}
         />
         <Analytics />
         <SpeedInsights />

@@ -4,6 +4,8 @@ import { decode, parseMeta } from "../meta";
 
 const UAS = [
   "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)",
+  "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)",
+  "Twitterbot/1.0",
   "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
 ];
 
@@ -25,13 +27,22 @@ export const instagram: Extractor = {
   pattern: /^[a-z0-9._]{1,30}$/i,
   async run(u, { signal }) {
     const url = `https://www.instagram.com/${encodeURIComponent(u)}/`;
-    let r = await get(url, { signal, headers: { "User-Agent": UAS[0] }, timeout: 9000 });
-    let m = r && r.status === 200 ? parseMeta(r.text) : {};
-    if (!m.title || m.title.toLowerCase() === "instagram" || /login/i.test(m.title)) {
-      r = await get(url, { signal, headers: { "User-Agent": UAS[1] }, timeout: 9000 });
-      m = r && r.status === 200 ? parseMeta(r.text) : {};
+    const offset = Math.floor(Math.random() * UAS.length);
+    let r = null;
+    let m: ReturnType<typeof parseMeta> = {};
+    for (let k = 0; k < UAS.length; k++) {
+      if (signal.aborted) break;
+      const ua = UAS[(offset + k) % UAS.length];
+      r = await get(url, { signal, headers: { "User-Agent": ua }, timeout: 5500, retry: false });
+      if (!r || r.status !== 200) continue;
+      m = parseMeta(r.text);
+      const t = m.title ?? "";
+      if (t && t.toLowerCase() !== "instagram" && !/login/i.test(t) && !r.url.includes("/accounts/login")) break;
     }
-    if (!r || r.status !== 200) return null;
+    if (!r || r.status !== 200) {
+      if (r && r.status !== 404) markBlocked();
+      return null;
+    }
     const title = m.title ?? "";
     if (!title || title.toLowerCase() === "instagram" || /login/i.test(title) || r.url.includes("/accounts/login")) {
       markBlocked();
