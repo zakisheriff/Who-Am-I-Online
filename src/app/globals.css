@@ -367,8 +367,10 @@ select {
 /* Search button living inside the field */
 .lg-input__trailing:has(> .lg-button) {
   display: flex;
+  flex: none;
   align-items: center;
-  height: auto;
   align-self: center;
-  margin-right: 0.2rem;
+  width: auto;
+  height: auto;
+  margin-right: -8px;
 }
