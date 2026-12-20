@@ -1,20 +1,46 @@
 @import "tailwindcss";
 
-:root {
+:root,
+[data-theme="matrix"] {
   --bg: #000000;
   --bg-soft: #030803;
   --panel: rgba(2, 12, 4, 0.78);
   --panel-solid: #020c04;
   --line: rgba(0, 255, 65, 0.16);
   --line-strong: rgba(0, 255, 65, 0.42);
-  --neon: #00ff41;
-  --neon-soft: #39ff6a;
-  --neon-dim: #0a8f2e;
+  --accent: #00ff41;
+  --accent-soft: #39ff6a;
+  --accent-dim: #0a8f2e;
   --ink: #c8ffd4;
   --ink-dim: #6fbf82;
   --ink-mute: #3d7a4d;
   --danger: #ff3b5c;
   --glow: 0 0 6px rgba(0, 255, 65, 0.55), 0 0 18px rgba(0, 255, 65, 0.25);
+  --on-accent: #000000;
+  --card-shadow: 0 0 0 1px var(--line);
+  --scan: rgba(0, 0, 0, 0.18);
+  --display-tracking: 0.02em;
+}
+
+[data-theme="battleworld"] {
+  --bg: #efeae0;
+  --bg-soft: #f6f2ea;
+  --panel: rgba(255, 253, 248, 0.82);
+  --panel-solid: #fbf8f2;
+  --line: rgba(168, 128, 52, 0.22);
+  --line-strong: rgba(168, 128, 52, 0.55);
+  --accent: #b8862c;
+  --accent-soft: #d4a64a;
+  --accent-dim: #8c6a2c;
+  --ink: #2f2a22;
+  --ink-dim: #6b604e;
+  --ink-mute: #a39880;
+  --danger: #b3261e;
+  --glow: 0 1px 0 #fff, 0 2px 0 #e6dfd2, 0 3px 0 #d9d0bf, 0 6px 14px rgba(80, 60, 20, 0.28);
+  --on-accent: #ffffff;
+  --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 10px 30px -12px rgba(90, 70, 30, 0.25);
+  --scan: transparent;
+  --display-tracking: 0.04em;
 }
 
 @theme inline {
@@ -23,25 +49,32 @@
   --color-panel-solid: var(--panel-solid);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
-  --color-neon: var(--neon);
-  --color-neon-soft: var(--neon-soft);
-  --color-neon-dim: var(--neon-dim);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-dim: var(--accent-dim);
   --color-ink: var(--ink);
   --color-ink-dim: var(--ink-dim);
   --color-ink-mute: var(--ink-mute);
   --color-danger: var(--danger);
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
-  --font-display: var(--font-vt), var(--font-jetbrains), monospace;
+  --font-display: var(--font-display-active), var(--font-jetbrains), monospace;
+  --color-on-accent: var(--on-accent);
 }
 
 * {
-  scrollbar-color: var(--neon-dim) transparent;
+  scrollbar-color: var(--accent-dim) transparent;
   scrollbar-width: thin;
 }
 
 html {
   background: var(--bg);
   color-scheme: dark;
+  --font-display-active: var(--font-vt);
+}
+
+html[data-theme="battleworld"] {
+  color-scheme: light;
+  --font-display-active: var(--font-bebas);
 }
 
 body {
@@ -53,8 +86,8 @@ body {
 }
 
 ::selection {
-  background: var(--neon);
-  color: #000;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 input,
@@ -67,13 +100,24 @@ select {
   text-shadow: var(--glow);
 }
 
+[data-theme="battleworld"] .text-glow {
+  color: #fbf9f4;
+  -webkit-text-stroke: 0.5px rgba(120, 100, 60, 0.25);
+}
+
+.label-gold {
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
 .box-glow {
-  box-shadow: 0 0 0 1px var(--line-strong), 0 0 24px rgba(0, 255, 65, 0.12);
+  box-shadow: 0 0 0 1px var(--line-strong), 0 0 24px color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
 .panel {
   background: var(--panel);
   border: 1px solid var(--line);
+  box-shadow: var(--card-shadow);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }
@@ -87,7 +131,7 @@ select {
     to bottom,
     rgba(0, 0, 0, 0) 0,
     rgba(0, 0, 0, 0) 2px,
-    rgba(0, 0, 0, 0.18) 3px
+    var(--scan) 3px
   );
   z-index: 1;
 }
@@ -95,7 +139,7 @@ select {
 .caret::after {
   content: "_";
   animation: blink 1s steps(1) infinite;
-  color: var(--neon);
+  color: var(--accent);
 }
 
 @keyframes blink {
