@@ -86,7 +86,7 @@ export default function Results({ state, summary }: { state: SearchState; summar
       />
 
       {state.profiles.length === 0 ? (
-        <div className="panel mx-auto mt-10 max-w-md rounded-xl p-8 text-center text-sm text-ink-dim">
+        <div className="panel mx-auto mt-10 max-w-md rounded-3xl p-8 text-center text-sm text-ink-dim">
           {state.status === "running" ? (
             <>
               <p className="caret font-display text-2xl text-accent">Tracing</p>

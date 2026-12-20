@@ -24,7 +24,7 @@ export default function Privacy() {
       <h1 className="text-glow font-display text-5xl tracking-[var(--display-tracking)] text-accent sm:text-6xl">Privacy</h1>
       <dl className="mt-8 space-y-3">
         {ITEMS.map(([t, d]) => (
-          <div key={t} className="panel rounded-xl p-5">
+          <div key={t} className="panel rounded-3xl p-5">
             <dt className="font-semibold text-ink">{t}</dt>
             <dd className="mt-1 text-sm leading-relaxed text-ink-dim">{d}</dd>
           </div>

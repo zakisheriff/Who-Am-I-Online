@@ -29,7 +29,7 @@ export default function Coverage({ state }: { state: SearchState }) {
   if (state.status === "idle" || rows.length === 0) return null;
 
   return (
-    <section className="panel mt-6 rounded-xl p-4" aria-label="Every platform checked">
+    <section className="panel mt-6 rounded-3xl p-4" aria-label="Every platform checked">
       <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 text-left text-sm">
         <span className="font-display text-xl tracking-[var(--display-tracking)] text-accent">Every platform checked</span>
         <span className="text-ink-dim">
@@ -62,7 +62,7 @@ export default function Coverage({ state }: { state: SearchState }) {
               onChange={(e) => setQ(e.target.value)}
               placeholder="Find a platform"
               aria-label="Find a platform"
-              className="h-8 min-w-0 flex-1 rounded-md border border-line bg-transparent px-2.5 text-[16px] text-ink outline-none placeholder:text-ink-mute focus:border-line-strong sm:max-w-60"
+              className="h-8 min-w-0 flex-1 rounded-full border border-line bg-transparent px-3.5 text-[16px] text-ink outline-none placeholder:text-ink-mute focus:border-line-strong sm:max-w-60"
             />
             <span className="text-xs text-ink-mute">{list.length.toLocaleString("en-US")} shown</span>
           </div>

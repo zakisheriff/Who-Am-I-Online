@@ -125,7 +125,7 @@ function ProfileCard({ p, list }: { p: Profile; list?: boolean }) {
   const hasStats = [p.followers, p.following, p.posts, p.likes].some((n) => n !== undefined);
 
   return (
-    <article className={`panel card-in tilt group relative cursor-pointer overflow-hidden rounded-xl ${list ? "mb-3" : ""} transition-colors hover:border-line-strong ${list ? "flex flex-col sm:flex-row" : ""}`}>
+    <article className={`panel card-in tilt group relative cursor-pointer overflow-hidden rounded-3xl ${list ? "mb-3" : ""} transition-colors hover:border-line-strong ${list ? "flex flex-col sm:flex-row" : ""}`}>
       {p.banner && !bannerBroken && !list && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={p.banner} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBannerBroken(true)} className="h-20 w-full object-cover opacity-90" />
@@ -138,7 +138,7 @@ function ProfileCard({ p, list }: { p: Profile; list?: boolean }) {
               <PlatformMark p={p} size={13} />
               <span className="truncate">{p.platform}</span>
               {p.verified && <Icon name="check" size={12} className="text-accent" aria-label="Verified" />}
-              <span className="ml-auto rounded border border-line px-1.5 py-px text-[10px] text-ink-mute">{CATEGORY_LABEL[p.category] ?? p.category}</span>
+              <span className="ml-auto rounded-full border border-line px-2 py-0.5 text-[10px] text-ink-mute">{CATEGORY_LABEL[p.category] ?? p.category}</span>
             </div>
             <h3 className="mt-0.5 truncate text-[15px] font-semibold text-ink">
               <a href={p.url} target="_blank" rel="noreferrer noopener" aria-label={`Open ${p.platform} profile`} className="after:absolute after:inset-0 after:z-[1] after:content-['']">

@@ -19,7 +19,7 @@ export default function Blog() {
       <ul className="mt-8 space-y-3">
         {POSTS.map((p) => (
           <li key={p.slug}>
-            <Link href={`/blog/${p.slug}`} className="panel tilt block rounded-xl p-5">
+            <Link href={`/blog/${p.slug}`} className="panel tilt block rounded-3xl p-5">
               <time dateTime={p.date} className="text-xs text-ink-mute">
                 {date(p.date)}
               </time>

@@ -6,7 +6,7 @@ import Icon, { type IconName } from "./Icon";
 
 function Panel({ title, icon, count, children, action }: { title: string; icon: IconName; count: number; children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <section className="panel card-in tilt rounded-xl p-3.5">
+    <section className="panel card-in tilt rounded-3xl p-4">
       <header className="mb-2.5 flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-ink-dim">
         <Icon name={icon} size={12} className="text-accent" />
         {title} <span className="text-ink-mute">({count})</span>
@@ -24,7 +24,7 @@ function Chips({ items, onPick, active }: { items: string[]; onPick: (v: string)
         <button
           key={v}
           onClick={() => onPick(active === v ? "" : v)}
-          className={`max-w-full truncate rounded-md border px-2 py-1 text-xs transition-colors ${
+          className={`max-w-full truncate rounded-full border px-3 py-1 text-xs transition-colors ${
             active === v ? "border-accent bg-accent text-on-accent" : "border-line text-ink hover:border-line-strong hover:text-accent"
           }`}
         >
@@ -70,7 +70,7 @@ function Banners({ s }: { s: Summary }) {
         {s.banners.map((b) => (
           <a key={b.src} href={b.profile.url} target="_blank" rel="noreferrer noopener" title={b.profile.platform}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={b.src} alt={b.profile.platform} loading="lazy" referrerPolicy="no-referrer" className="h-12 w-full rounded-md border border-line object-cover" />
+            <img src={b.src} alt={b.profile.platform} loading="lazy" referrerPolicy="no-referrer" className="h-12 w-full rounded-2xl border border-line object-cover" />
           </a>
         ))}
       </div>

@@ -38,7 +38,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
         <time dateTime={post.date} className="mt-2 block text-xs text-ink-mute">
           {date(post.date)}
         </time>
-        <p className="panel mt-6 rounded-xl p-4 text-[15px] leading-relaxed text-ink">{post.tldr}</p>
+        <p className="panel mt-6 rounded-3xl p-4 text-[15px] leading-relaxed text-ink">{post.tldr}</p>
         <div className="mt-6 space-y-4 text-[15px] leading-relaxed text-ink-dim">
           {post.body.map((b, i) =>
             b.h ? (
@@ -67,7 +67,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
             <h2 className="text-xl font-semibold text-accent">Questions</h2>
             <dl className="mt-3 space-y-3">
               {post.faq.map((f) => (
-                <div key={f.q} className="panel rounded-xl p-4">
+                <div key={f.q} className="panel rounded-3xl p-4">
                   <dt className="font-semibold text-ink">{f.q}</dt>
                   <dd className="mt-1 text-sm text-ink-dim">{f.a}</dd>
                 </div>
@@ -75,13 +75,13 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
             </dl>
           </section>
         )}
-        <Link href="/" className="panel tilt mt-10 block rounded-xl p-5 text-center text-ink">
+        <Link href="/" className="panel tilt mt-10 block rounded-3xl p-5 text-center text-ink">
           Search your username now
         </Link>
       </article>
       <nav className="mt-10 grid gap-3 sm:grid-cols-3" aria-label="More posts">
         {others.map((p) => (
-          <Link key={p.slug} href={`/blog/${p.slug}`} className="panel tilt rounded-xl p-4 text-sm text-ink">
+          <Link key={p.slug} href={`/blog/${p.slug}`} className="panel tilt rounded-3xl p-4 text-sm text-ink">
             {p.title}
           </Link>
         ))}

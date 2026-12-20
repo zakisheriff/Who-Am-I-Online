@@ -61,7 +61,7 @@ export default function BrokerExposure({ profiles, mode }: { profiles: Profile[]
   if (!linked.length && !leaked.length && mode !== "phone") return null;
 
   return (
-    <section className="panel mt-6 rounded-xl p-5" aria-label="Phone number exposure">
+    <section className="panel mt-6 rounded-3xl p-5" aria-label="Phone number exposure">
       <h2 className="flex items-center gap-2 font-display text-xl tracking-[var(--display-tracking)] text-accent">
         {leaked.length
           ? "Phone number found in public profiles"
@@ -80,7 +80,7 @@ export default function BrokerExposure({ profiles, mode }: { profiles: Profile[]
             {leaked.map((item) => {
               const state = confirm[item.number];
               return (
-                <li key={item.number} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line px-3 py-2.5 text-sm">
+                <li key={item.number} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line px-3.5 py-2.5 text-sm">
                   <div className="min-w-0">
                     <span className="font-mono font-semibold text-ink">{item.number}</span>
                     <span className="ml-2 text-xs text-ink-mute">
@@ -100,7 +100,7 @@ export default function BrokerExposure({ profiles, mode }: { profiles: Profile[]
                     <button
                       type="button"
                       onClick={() => setConfirm((c) => ({ ...c, [item.number]: "mine" }))}
-                      className={`rounded border px-2 py-1 transition-colors ${
+                      className={`rounded-full border px-3 py-1 transition-colors ${
                         state === "mine" ? "border-danger text-danger" : "border-line text-ink-dim hover:border-line-strong hover:text-ink"
                       }`}
                     >
@@ -109,7 +109,7 @@ export default function BrokerExposure({ profiles, mode }: { profiles: Profile[]
                     <button
                       type="button"
                       onClick={() => setConfirm((c) => ({ ...c, [item.number]: "not-mine" }))}
-                      className={`rounded border px-2 py-1 transition-colors ${
+                      className={`rounded-full border px-3 py-1 transition-colors ${
                         state === "not-mine" ? "border-accent text-accent" : "border-line text-ink-dim hover:border-line-strong hover:text-ink"
                       }`}
                     >
@@ -153,7 +153,7 @@ export default function BrokerExposure({ profiles, mode }: { profiles: Profile[]
                   href={b.url}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="flex items-center justify-between gap-2 rounded-lg border border-line px-3 py-2 text-sm text-ink transition-colors hover:border-line-strong hover:text-accent"
+                  className="flex items-center justify-between gap-2 rounded-2xl border border-line px-3.5 py-2 text-sm text-ink transition-colors hover:border-line-strong hover:text-accent"
                 >
                   <span>{b.name}</span>
                   <span className="text-[11px] text-ink-mute">{b.form ? "Removal form" : "Privacy request"}</span>
