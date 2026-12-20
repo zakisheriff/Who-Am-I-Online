@@ -66,7 +66,7 @@ export default function SearchPanel({
       <div className="mb-3 flex justify-center">
         <GlassSegmented
           aria-label="Search by"
-          options={MODES.map((m) => ({ label: m.label, icon: <Icon name={m.icon} size={14} /> }))}
+          options={MODES.map((m) => m.label)}
           value={MODES.findIndex((m) => m.id === mode)}
           onChange={(i) => {
             if (running) return;
@@ -114,7 +114,7 @@ export default function SearchPanel({
         </GlassButton>
       </div>
       <p className={`mt-2 h-5 text-center text-xs ${err ? "text-danger" : "text-ink-mute"}`} aria-live="polite">
-        {err || "Free forever · no sign up · nothing stored"}
+        {err}
       </p>
     </form>
   );
