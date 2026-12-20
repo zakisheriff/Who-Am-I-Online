@@ -3,6 +3,9 @@ import { absolutize, cleanTitle, parseMeta } from "./meta";
 import type { SiteDef } from "./sites";
 import type { Profile } from "./types";
 
+/** Bot walls and challenge pages are never treated as a profile. */
+const WALL_TITLES = ["Client Challenge", "Just a moment...", "Attention Required! | Cloudflare", "Vercel Security Checkpoint", "Access Denied", "Security Check"];
+
 const GENERIC_IMAGE = /(default|placeholder|logo|og-image|opengraph|share|social|brand|favicon|static\/images)/i;
 
 export function fill(tpl: string, u: string) {
@@ -20,6 +23,9 @@ export function matches(site: SiteDef, status: number, finalUrl: string, body: s
     } catch {}
     if (!path.includes(want) && !path.includes(want.replace(/ /g, "+")) && !path.includes(want.replace(/ /g, "%20"))) return false;
   }
+  if (site.rejectUrl?.some((s) => finalUrl.includes(s))) return false;
+  const title = parseMeta(body.slice(0, 40_000)).title ?? "";
+  if (WALL_TITLES.some((t) => title.startsWith(t)) || site.deadTitles?.includes(title)) return false;
   if (site.absent?.some((s) => body.includes(s))) return false;
   if (site.present && !site.present.some((s) => body.includes(s))) return false;
   return true;
