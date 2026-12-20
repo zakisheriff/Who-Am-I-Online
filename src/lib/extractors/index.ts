@@ -29,6 +29,7 @@ import { threads } from "./threads";
 import { tiktok } from "./tiktok";
 import { wikipedia } from "./wikipedia";
 import { x } from "./x";
+import { youtube } from "./youtube";
 
 /** Rich API checks, keyed by the host their catalog duplicates live on. */
 export const EXTRACTORS: { x: Extractor; hosts: string[] }[] = [
@@ -37,6 +38,7 @@ export const EXTRACTORS: { x: Extractor; hosts: string[] }[] = [
   { x: threads, hosts: ["threads.com", "threads.net"] },
   { x: x, hosts: ["x.com", "twitter.com"] },
   { x: tiktok, hosts: ["tiktok.com"] },
+  { x: youtube, hosts: ["youtube.com"] },
   { x: github, hosts: ["github.com"] },
   { x: gitlab, hosts: ["gitlab.com"] },
   { x: freelancer, hosts: ["freelancer.com"] },

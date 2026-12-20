@@ -41,7 +41,6 @@ export const SITES: SiteDef[] = [
   { id: "sharechat", name: "ShareChat", category: "social", icon: "siSharechat", url: "https://sharechat.com/profile/{u}", pattern: WD, known: "manichow" },
   { id: "lofter", name: "LOFTER", category: "social", url: "https://{u}.lofter.com/", pattern: SUB, anyUrl: true, meta: false, known: "manichow" },
   { id: "pinterest", name: "Pinterest", category: "social", icon: "siPinterest", url: "https://www.pinterest.com/{u}/", probe: "https://www.pinterest.com/{u}/feed.rss", present: ["<rss"], meta: false, pattern: W, known: "marthastewart" },
-  { id: "youtube", name: "YouTube", category: "video", icon: "siYoutube", url: "https://www.youtube.com/@{u}", pattern: WD, known: "mkbhd" },
   { id: "telegram", name: "Telegram", category: "social", icon: "siTelegram", url: "https://t.me/{u}", present: ["tgme_page_title"], pattern: /^[a-z][a-z0-9_]{4,31}$/i, known: "durov" },
   { id: "tumblr", name: "Tumblr", category: "social", icon: "siTumblr", url: "https://{u}.tumblr.com", pattern: SUB, known: "staff" },
   { id: "vk", name: "VK", category: "social", icon: "siVk", url: "https://vk.com/{u}", absent: ["404 Not Found", "Page not found"], pattern: WD, known: "durov" },
@@ -114,6 +113,8 @@ export const SITES: SiteDef[] = [
 
   // shopping
   { id: "poshmark", name: "Poshmark", category: "shopping", icon: "siPoshmark", url: "https://poshmark.com/closet/{u}", pattern: WD, known: "poshmark" },
+  // music
+  { id: "smule", name: "Smule", category: "music", icon: "siSmule", url: "https://www.smule.com/{u}", deadTitles: ["Smule | Page Not Found (404)"], pattern: WD, known: "zakisheriff" },
   // adult
   { id: "pornhub", name: "Pornhub", category: "adult", icon: "siPornhub", url: "https://www.pornhub.com/users/{u}", present: ["'s Profile - Pornhub", "&#039;s Profile - Pornhub"], pattern: WD, known: "manichow" },
   { id: "eporner", name: "Eporner", category: "adult", url: "https://www.eporner.com/profile/{u}/", pattern: WD, known: "manichow" },
