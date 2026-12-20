@@ -69,7 +69,6 @@ function ProfileCard({ p, list }: { p: Profile; list?: boolean }) {
             <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-accent">
               <Glyph path={p.glyph} size={12} />
               <span className="truncate">{p.platform}</span>
-              <Icon name="external" size={12} className="text-ink-mute transition-colors group-hover:text-accent" />
               {p.verified && <Icon name="check" size={12} className="text-accent" aria-label="Verified" />}
               <span className="ml-auto rounded border border-line px-1.5 py-px text-[10px] text-ink-mute">{CATEGORY_LABEL[p.category] ?? p.category}</span>
             </div>
@@ -125,7 +124,6 @@ function ProfileCard({ p, list }: { p: Profile; list?: boolean }) {
         {fields.length > 0 && (
           <div className="mt-3">
             <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="relative z-[2] flex items-center gap-1 text-xs text-ink-mute hover:text-accent">
-              <Icon name="chevron" size={12} className={`transition-transform ${open ? "rotate-180" : ""}`} />
               {open ? "Hide fields" : `+${fields.length} more field${fields.length > 1 ? "s" : ""}`}
             </button>
             {open && (

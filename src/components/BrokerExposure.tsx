@@ -40,7 +40,7 @@ export default function BrokerExposure({ profiles }: { profiles: Profile[] }) {
         ))}
       </ul>
       <Link href="/blog/remove-phone-number-from-data-brokers" className="mt-3 inline-block text-xs text-ink-mute hover:text-accent">
-        How to remove your number from these services →
+        How to remove your number from these services
       </Link>
     </section>
   );

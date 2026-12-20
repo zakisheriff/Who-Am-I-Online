@@ -32,7 +32,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
     <Page>
       <article>
         <Link href="/blog" className="text-xs text-ink-mute hover:text-accent">
-          ← Blog
+          Blog
         </Link>
         <h1 className="mt-3 text-3xl font-semibold leading-tight text-ink sm:text-4xl">{post.title}</h1>
         <time dateTime={post.date} className="mt-2 block text-xs text-ink-mute">
@@ -76,7 +76,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           </section>
         )}
         <Link href="/" className="panel tilt mt-10 block rounded-xl p-5 text-center text-ink">
-          Search your username now <span className="text-accent">→</span>
+          Search your username now
         </Link>
       </article>
       <nav className="mt-10 grid gap-3 sm:grid-cols-3" aria-label="More posts">
