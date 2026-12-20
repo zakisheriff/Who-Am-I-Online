@@ -12,6 +12,9 @@ export type Category =
   | "finance"
   | "shopping"
   | "community"
+  | "forum"
+  | "adult"
+  | "dating"
   | "other";
 
 export type Field = { label: string; value: string; href?: string };
@@ -22,6 +25,8 @@ export type Profile = {
   category: Category;
   url: string;
   icon?: string;
+  /** SVG path data for the platform mark. */
+  glyph?: string;
   username?: string;
   name?: string;
   avatar?: string;
