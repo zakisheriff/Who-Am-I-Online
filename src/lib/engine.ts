@@ -126,6 +126,6 @@ export async function runSearch(opts: {
     }
   };
 
-  await Promise.all(Array.from({ length: Math.min(opts.concurrency ?? 72, total) }, worker));
+  await Promise.all(Array.from({ length: Math.min(opts.concurrency ?? 220, total) }, worker));
   if (!signal.aborted) emit({ type: "done", checked, found, ms: Date.now() - started });
 }
