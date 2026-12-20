@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Mode } from "@/lib/types";
-import { GlassInput, GlassSegmented } from "@zakisheriff/liquid-glass";
+import { GlassButton, GlassInput, GlassSegmented } from "@zakisheriff/liquid-glass";
 import { useTheme } from "@/lib/theme";
 import Icon from "./Icon";
 
@@ -104,16 +104,17 @@ export default function SearchPanel({
             readOnly={running}
             tint={tint}
             trailing={
-              <button
+              <GlassButton
+                key={tint}
                 type="submit"
+                size="sm"
+                variant="filled"
+                tint={running ? undefined : tint}
+                destructive={running}
                 aria-label={running ? "Stop search" : "Search"}
                 title={running ? "Stop" : "Search"}
-                className={`grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors ${
-                  running ? "bg-danger text-white" : "bg-accent text-on-accent hover:brightness-110"
-                }`}
-              >
-                <Icon name={running ? "stop" : "search"} size={15} />
-              </button>
+                icon={<Icon name={running ? "stop" : "search"} size={15} />}
+              />
             }
           />
         </div>
