@@ -82,7 +82,6 @@ export const SITES: SiteDef[] = [
   // developer
   { id: "poe", name: "Poe", category: "dev", icon: "siPoe", url: "https://poe.com/{u}", present: [" - Poe</title>"], pattern: WD, known: "manichow" },
   { id: "replicate", name: "Replicate", category: "dev", icon: "siReplicate", url: "https://replicate.com/{u}", pattern: WD, known: "zeke" },
-  { id: "pypi", name: "PyPI", category: "dev", icon: "siPypi", url: "https://pypi.org/user/{u}/", pattern: WD, known: "kennethreitz" },
   { id: "codepen", name: "CodePen", category: "dev", icon: "siCodepen", url: "https://codepen.io/{u}", pattern: WD, known: "chriscoyier" },
   { id: "exercism", name: "Exercism", category: "dev", icon: "siExercism", url: "https://exercism.org/profiles/{u}", pattern: WD, known: "iHiD" },
   { id: "pastebin", name: "Pastebin", category: "dev", url: "https://pastebin.com/u/{u}", pattern: WD, known: "pastebin" },
@@ -97,13 +96,15 @@ export const SITES: SiteDef[] = [
 
   // entertainment
   { id: "letterboxd", name: "Letterboxd", category: "other", icon: "siLetterboxd", url: "https://letterboxd.com/{u}/", pattern: W, known: "dave" },
+  { id: "tmdb", name: "TMDB", category: "video", icon: "siThemoviedatabase", url: "https://www.themoviedb.org/u/{u}", deadTitles: ["Page Not Found — The Movie Database (TMDB)"], pattern: WD, known: "travisbell" },
   { id: "scratch", name: "Scratch", category: "other", icon: "siScratch", url: "https://scratch.mit.edu/users/{u}/", probe: "https://api.scratch.mit.edu/users/{u}", present: ['"username"'], meta: false, pattern: /^[a-z0-9_-]{3,20}$/i, known: "griffpatch" },
   { id: "instructables", name: "Instructables", category: "other", icon: "siInstructables", url: "https://www.instructables.com/member/{u}/", pattern: WD, known: "randofo" },
   { id: "thingiverse", name: "Thingiverse", category: "other", icon: "siThingiverse", url: "https://www.thingiverse.com/{u}", deadTitles: ["Thingiverse - The community for Open Hardware"], pattern: WD, known: "makerbot" },
   { id: "openstreetmap", name: "OpenStreetMap", category: "other", icon: "siOpenstreetmap", url: "https://www.openstreetmap.org/user/{u}", pattern: WD, known: "Steve" },
 
   // professional & creator money
-  { id: "freelancer", name: "Freelancer", category: "professional", icon: "siFreelancer", url: "https://www.freelancer.com/u/{u}", rejectUrl: ["/signup"], pattern: WD, known: "freelancer" },
+  { id: "fiverr", name: "Fiverr", category: "professional", icon: "siFiverr", url: "https://www.fiverr.com/{u}", deadTitles: ["Page not found - Fiverr"], pattern: /^[a-z0-9_]{3,30}$/i, maxBytes: 400000, known: "fiverr" },
+  { id: "whop", name: "Whop", category: "shopping", url: "https://whop.com/@{u}", pattern: WD, known: "whop" },
   { id: "patreon", name: "Patreon", category: "finance", icon: "siPatreon", url: "https://www.patreon.com/{u}", pattern: WD, known: "patreon" },
   { id: "gumroad", name: "Gumroad", category: "shopping", icon: "siGumroad", url: "https://{u}.gumroad.com", pattern: SUB, known: "sahil" },
   { id: "calendly", name: "Calendly", category: "professional", icon: "siCalendly", url: "https://calendly.com/{u}", pattern: WD, known: "acme" },
