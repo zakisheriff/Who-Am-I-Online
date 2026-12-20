@@ -12,7 +12,7 @@ export const post: Post = {
     { h: "Step 1: list your variants" },
     { ul: ["Your main handle and any versions with numbers or underscores", "The part of your email before the @", "Old gamer tags and forum names", "Your first and last name joined together"] },
     { h: "Step 2: run a wide search" },
-    { p: "Who Am I Online checks each username against more than 2,800 platforms in parallel: big social networks, developer sites, game launchers, dating apps, adult sites and thousands of community forums. Results stream in as they are confirmed." },
+    { p: "Who Am I Online checks each username against 250+ top platforms in parallel: big social networks, developer sites, game launchers, dating apps, adult sites and community forums. Results stream in as they are confirmed." },
     { h: "Step 3: read all three lists" },
     { p: "Found means the site returned a real profile. Not found means it reported no such user. Could not verify means the site blocked automated checks or timed out, so open those links by hand. They are often the ones people miss." },
     { h: "Step 4: decide what stays" },

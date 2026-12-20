@@ -108,7 +108,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               isAccessibleForFree: true,
               offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
               featureList: [
-                "Username search across 2,800+ sites",
+                "Username search across 250+ top sites",
                 "Email search via public profiles",
                 "Dating, adult, gaming, forum and tech coverage",
                 "Export as report, text, CSV or JSON",

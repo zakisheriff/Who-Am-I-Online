@@ -2,7 +2,7 @@ import type { Post } from "../types";
 
 export const post: Post = {
   slug: "how-who-am-i-online-works",
-  title: "How Who Am I Online Checks 2,800+ Sites in a Minute",
+  title: "How Who Am I Online Checks 250+ Top Sites in Seconds",
   description: "A look under the hood: profile extractors, page rules, the open site catalog, and how results are verified without storing anything.",
   date: "2026-12-15",
   tags: ["about", "technical"],

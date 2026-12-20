@@ -21,7 +21,7 @@ export const post: Post = {
     { h: "How to see yours" },
     { ol: [
       "List every username you have used, including old gamer tags and email prefixes.",
-      "Search each one on Who Am I Online. It checks 2,800+ sites in about a minute.",
+      "Search each one on Who Am I Online. It checks 250+ top sites in seconds.",
       "Open the list of every platform checked and note anything you did not expect.",
       "Use the Remove account link on each card to delete what you no longer need.",
     ] },

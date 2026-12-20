@@ -116,6 +116,96 @@ function emailTasks(email: string): Task[] {
         return p ? { ...p, site: "github-email", email: p.email ?? lower } : null;
       },
     },
+    {
+      key: "spotify-email",
+      platform: "Spotify (email)",
+      category: "music",
+      url: "https://open.spotify.com/",
+      async run(signal) {
+        const r = await getJson<{ status?: number; errors?: { email?: string } }>(
+          `https://spclient.wg.spotify.com/signup/public/v1/account?validate=1&email=${encodeURIComponent(lower)}`,
+          { signal },
+        );
+        if (!r || r.status !== 200) return null;
+        if (r.data?.status !== 20 && !r.data?.errors?.email?.toLowerCase().includes("already registered")) return null;
+        return {
+          site: "spotify-email",
+          platform: "Spotify",
+          category: "music",
+          icon: "siSpotify",
+          url: "https://open.spotify.com/",
+          email: lower,
+        };
+      },
+    },
+    {
+      key: "x-email",
+      platform: "X (Twitter) (email)",
+      category: "social",
+      url: "https://x.com/",
+      async run(signal) {
+        const r = await getJson<{ taken?: boolean }>(
+          `https://api.twitter.com/i/users/email_available.json?email=${encodeURIComponent(lower)}`,
+          { signal },
+        );
+        if (!r || r.status !== 200 || r.data?.taken !== true) return null;
+        return {
+          site: "x-email",
+          platform: "X (Twitter)",
+          category: "social",
+          icon: "siX",
+          url: "https://x.com/",
+          email: lower,
+        };
+      },
+    },
+    {
+      key: "wordpress-email",
+      platform: "WordPress.com (email)",
+      category: "writing",
+      url: "https://wordpress.com/",
+      async run(signal) {
+        const r = await getJson<{ passwordless?: boolean; email_verified?: boolean }>(
+          `https://public-api.wordpress.com/rest/v1.1/users/${encodeURIComponent(lower)}/auth-options`,
+          { signal },
+        );
+        if (!r || r.status !== 200 || (!r.data?.passwordless && !r.data?.email_verified)) return null;
+        return {
+          site: "wordpress-email",
+          platform: "WordPress.com",
+          category: "writing",
+          icon: "siWordpress",
+          url: "https://wordpress.com/",
+          email: lower,
+        };
+      },
+    },
+    {
+      key: "freelancer-email",
+      platform: "Freelancer (email)",
+      category: "professional",
+      url: "https://www.freelancer.com/",
+      async run(signal) {
+        const r = await getJson<{ error_code?: string }>(
+          "https://www.freelancer.com/api/users/0.1/users/check?compact=true",
+          {
+            signal,
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ user: { email: lower } }),
+          },
+        );
+        if (!r || (r.status !== 409 && !r.data?.error_code?.includes("EMAIL_TAKEN"))) return null;
+        return {
+          site: "freelancer-email",
+          platform: "Freelancer",
+          category: "professional",
+          icon: "siFreelancer",
+          url: "https://www.freelancer.com/",
+          email: lower,
+        };
+      },
+    },
   ];
 }
 
@@ -143,22 +233,23 @@ export async function runSearch(opts: {
   const started = Date.now();
   const q = query.trim();
   let tasks: Task[];
+  const local = mode === "email" ? localPart(q) : "";
   if (mode === "email") {
-    const u = localPart(q);
-    tasks = [...emailTasks(q), ...(u.length >= 2 ? usernameTasks(u) : [])];
+    tasks = [...emailTasks(q), ...(local.length >= 2 ? usernameTasks(local) : [])];
   } else if (mode === "phone") {
     tasks = phoneTasks();
   } else {
     tasks = usernameTasks(q.replace(/^@/, ""));
   }
 
-  const total = tasks.length;
+  let total = tasks.length;
   emit({ type: "start", total, query: q, mode });
 
   let checked = 0;
   let found = 0;
   let lastProgress = 0;
   const seen = new Set<string>();
+  const searchedHandles = new Set<string>(local ? [local.toLowerCase()] : []);
   let i = 0;
 
   const worker = async () => {
@@ -190,6 +281,15 @@ export async function runSearch(opts: {
           p.brand = brandFor(p.platform, p.icon);
           if (p.location) p.location = placeName(p.location);
           emit({ type: "hit", profile: p });
+
+          if (mode === "email" && t.key === "github-email" && p.username) {
+            const handle = p.username.replace(/^@/, "").trim();
+            if (handle.length >= 2 && !searchedHandles.has(handle.toLowerCase()) && searchedHandles.size < 2) {
+              searchedHandles.add(handle.toLowerCase());
+              tasks.push(...usernameTasks(handle));
+              total = tasks.length;
+            }
+          }
         }
       }
       const now = Date.now();

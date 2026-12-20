@@ -1,7 +1,7 @@
 # <div align="center">Who Am I Online</div>
 
 <div align="center">
-<strong>100% Free Digital Footprint Search Across 2,800+ Sites</strong>
+<strong>100% Free Digital Footprint Search Across 250+ Top Sites</strong>
 </div>
 
 <br />
@@ -32,7 +32,7 @@
 > **"Your digital footprint should be transparent to you."**
 >
 > Who Am I Online isn't just another username lookup tool; it's a fast, open-source OSINT utility for auditing your public presence.  
-> Search a username or email across 2,800+ sites and see every public profile tied to it - free, no sign up, nothing stored.
+> Search a username, email, or phone number across 250+ top sites and see every public profile tied to it - free, no sign up, nothing stored.
 
 ---
 
@@ -41,7 +41,7 @@
 Who Am I Online's mission is to be:
 
 - **A completely free digital footprint tool** - no paywalls, no accounts, no subscriptions, ever
-- **A real-time streaming profile scanner** checking 2,800+ platforms with false-positive filtering
+- **A real-time streaming profile scanner** checking 250+ top platforms in seconds with false-positive filtering
 - **A privacy-first web application** with zero data retention and actionable account cleanup tools
 
 ---
@@ -74,8 +74,11 @@ Who Am I Online brings that visibility together in one place - **100% free and n
 - **NDJSON Streaming API**  
   `POST /api/search` streams `StreamEvent` objects (`start`, `progress`, `hit`, `miss`, `done`, `error`) live as checks complete.
 
-- **2,800+ Platform Coverage**  
-  Combines 22 dedicated platform extractors (GitHub, Reddit, Bluesky, Steam, Chess.com, Hugging Face, etc.), custom `SITES` probes, and `catalog.json`.
+- **250+ Top Platform Coverage**  
+  Combines 30+ dedicated platform extractors (LinkedIn, Instagram, Facebook, Threads, YouTube, X, TikTok, GitHub, Reddit, Bluesky, Steam, Chess.com, etc.), custom `SITES` probes, and top-ranked `catalog.json` platforms.
+
+- **Email & Discovered-Handle Fan-Out**  
+  Checks email registration across Gravatar, GitHub, Spotify, X (Twitter), WordPress.com, and Freelancer, and automatically fans out to any uncovered GitHub username.
 
 - **Ghost-Name Control Checks**  
   Tests sites against a random nonexistent username (`ghostName`) to automatically filter out wildcard false positives.
@@ -109,7 +112,7 @@ WhoAmIOnline/
 │   ├── app/
 │   │   ├── api/search/route.ts   # Streaming NDJSON search endpoint
 │   │   ├── blog/                 # Privacy & OSINT guides + RSS feed
-│   │   ├── platforms/page.tsx    # Full searchable directory of 2,800+ platforms
+│   │   ├── platforms/page.tsx    # Full searchable directory of 250+ platforms
 │   │   ├── privacy/page.tsx      # Privacy policy & zero-storage commitment
 │   │   ├── llms.txt/route.ts     # Machine-readable site index for LLMs
 │   │   ├── llms-full.txt/route.ts# Full LLM documentation endpoint
@@ -117,11 +120,11 @@ WhoAmIOnline/
 │   │   ├── layout.tsx            # Root layout, fonts, analytics, metadata
 │   │   └── page.tsx              # Main search & results page
 │   ├── components/               # SearchPanel, Results, ProfileCard, BrokerExposure, MatrixRain, etc.
-│   ├── content/posts/            # 16 in-depth digital footprint & privacy articles
-│   ├── data/catalog.json         # 2,800+ platform definitions
+│   ├── content/posts/            # 40 in-depth digital footprint & privacy articles
+│   ├── data/catalog.json         # Top-ranked platform definitions
 │   ├── hooks/useSearch.ts        # Streaming NDJSON client hook with abort support
 │   └── lib/
-│       ├── extractors/           # 22 dedicated platform extractors (GitHub, Reddit, Steam, etc.)
+│       ├── extractors/           # 30+ dedicated platform extractors (LinkedIn, YouTube, IG, FB, Threads, GitHub, etc.)
 │       ├── engine.ts             # Concurrent search orchestrator & ghost-name filter
 │       ├── catalog.ts            # Catalog matcher & wall detector
 │       ├── probe.ts              # Custom site probe runner
@@ -189,7 +192,7 @@ npm run start
 
 ### For Users
 
-✅ **Username & Email Search** - Check 2,800+ public platforms in one real-time stream  
+✅ **Username, Email & Phone Search** - Check 250+ top public platforms in one real-time stream  
 ✅ **Rich Profile Cards** - View avatars, bios, follower counts, locations, and join dates  
 ✅ **Category Filtering** - Filter across 15 categories (social, dev, gaming, music, dating, forums, and more)  
 ✅ **Account Deletion Helper** - Direct links to close old or unwanted accounts  

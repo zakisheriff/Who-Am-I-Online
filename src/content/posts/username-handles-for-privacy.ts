@@ -6,7 +6,7 @@ export const post: Post = {
   description: "A simple system for separating your work, personal, gaming, and throwaway handles so one search never reveals everything.",
   date: "2026-12-16",
   tags: ["privacy", "guide"],
-  tldr: "Reusing one unique username across 2,800+ websites turns a single handle into a master key to your life. Use separate handles for work, hobbies, and anonymous forums, and generate random handles with your password manager.",
+  tldr: "Reusing one unique username across 250+ websites turns a single handle into a master key to your life. Use separate handles for work, hobbies, and anonymous forums, and generate random handles with your password manager.",
   body: [
     { p: "The easiest way to shrink your future digital footprint is to stop connecting new accounts to your existing handle." },
     { h: "A practical 3-tier handle system" },
