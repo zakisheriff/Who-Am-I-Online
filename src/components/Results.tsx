@@ -98,7 +98,7 @@ export default function Results({ state, summary }: { state: SearchState; summar
         </div>
       ) : view === "grid" ? (
         <Masonry
-          layoutKey={`${sort}|${q}|${cats.join(",")}`}
+          layoutKey={`${sort}|${q}|${cats.join(",")}|${state.status === "running" ? "live" : "settled"}`}
           items={[
             ...summaryItems(visibleSummary, filter, setFilter),
             ...shown.map((p) => ({ key: p.url, weight: cardWeight(p), node: <ProfileCard p={p} /> })),
