@@ -1,4 +1,5 @@
 import { get } from "./http";
+import { DEEP_PAGES, enrich } from "./enrich";
 import { absolutize, cleanTitle, parseMeta, SEARCH_TITLE } from "./meta";
 import type { SiteDef } from "./sites";
 import type { Profile } from "./types";
@@ -36,7 +37,7 @@ export async function probe(site: SiteDef, username: string, signal: AbortSignal
   if (site.pattern && !site.pattern.test(username)) return null;
   const u = site.lower ? username.toLowerCase() : username;
   const target = fill(site.probe ?? site.url, u);
-  const r = await get(target, { signal, maxBytes: site.maxBytes });
+  const r = await get(target, { signal, maxBytes: site.maxBytes ?? DEEP_PAGES[new URL(target).hostname] });
   if (!r || !matches(site, r.status, r.url || target, r.text, u)) return null;
 
   const url = fill(site.url, u);
@@ -57,5 +58,6 @@ export async function probe(site: SiteDef, username: string, signal: AbortSignal
     const img = absolutize(m.image, r.url || target);
     if (img && !GENERIC_IMAGE.test(img)) profile.avatar = img;
   }
+  if (site.meta !== false) enrich(profile, r.text, r.url || target);
   return profile;
 }

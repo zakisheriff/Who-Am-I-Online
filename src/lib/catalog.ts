@@ -1,5 +1,6 @@
 import raw from "@/data/catalog.json";
 import { get } from "./http";
+import { DEEP_PAGES, enrich } from "./enrich";
 import { absolutize, cleanTitle, parseMeta, SEARCH_TITLE } from "./meta";
 import type { Category, Profile } from "./types";
 
@@ -62,7 +63,13 @@ export async function checkCatalog(e: Entry, username: string, signal: AbortSign
   const enc = encodeURIComponent(username);
   const url = e.u.replace(/\{u\}/g, enc);
   const target = (e.p ?? e.u).replace(/\{u\}/g, enc);
-  const r = await get(target, { signal, timeout: 8000, retry: false, redirect: e.c === "r" ? "manual" : "follow" });
+  const r = await get(target, {
+    signal,
+    timeout: 8000,
+    retry: false,
+    redirect: e.c === "r" ? "manual" : "follow",
+    maxBytes: DEEP_PAGES[hostOf(target)],
+  });
   if (!r || !catalogMatch(e, r.status, r.text)) return null;
 
   const profile: Profile = {
@@ -79,6 +86,7 @@ export async function checkCatalog(e: Entry, username: string, signal: AbortSign
     if (m.description && m.description.length < 400 && !/sign up|log in|create an account/i.test(m.description)) profile.bio = m.description;
     const img = absolutize(m.image, r.url || target);
     if (img && !GENERIC_IMAGE.test(img)) profile.avatar = img;
+    enrich(profile, r.text, r.url || target);
   }
   return profile;
 }
