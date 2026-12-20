@@ -31,6 +31,18 @@ const CATALOG_TASKS = CATALOG.filter((e) => !COVERED.has(hostOf(e.u)));
 
 export const TOTAL_PLATFORMS = EXTRACTORS.length + SITES.length + CATALOG_TASKS.length;
 
+export type PlatformInfo = { name: string; category: Category; host: string };
+
+/** Every platform a search checks, for the public list. */
+export function platformList(): PlatformInfo[] {
+  const clean = (h: string) => h.replace(/^www\./, "").replace(/\{u\}\.?/, "");
+  return [
+    ...EXTRACTORS.map(({ x, hosts }) => ({ name: x.name, category: x.category, host: clean(hosts[0] ?? "") })),
+    ...SITES.map((s) => ({ name: s.name, category: s.category, host: clean(hostOf(s.url)) })),
+    ...CATALOG_TASKS.map((e) => ({ name: e.n.replace(/\{username\}\.?/, ""), category: e.g as Category, host: clean(hostOf(e.u)) })),
+  ].sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
+}
+
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const USERNAME_RE = /^[\p{L}\p{N}._\- ]{1,40}$/u;
 
