@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root,
-[data-theme="matrix"] {
+[data-skin="matrix"] {
   --bg: #000000;
   --bg-soft: #030803;
   --panel: rgba(1, 8, 3, 0.9);
@@ -11,9 +11,9 @@
   --accent: #00ff41;
   --accent-soft: #39ff6a;
   --accent-dim: #0a8f2e;
-  --ink: #c8ffd4;
-  --ink-dim: #6fbf82;
-  --ink-mute: #3d7a4d;
+  --ink: #e4ffe9;
+  --ink-dim: #9fe6b1;
+  --ink-mute: #6cb581;
   --danger: #ff3b5c;
   --glow: 0 0 6px rgba(0, 255, 65, 0.55), 0 0 18px rgba(0, 255, 65, 0.25);
   --on-accent: #000000;
@@ -22,7 +22,7 @@
   --display-tracking: 0.02em;
 }
 
-[data-theme="battleworld"] {
+[data-skin="battleworld"] {
   --bg: #efeae0;
   --bg-soft: #f6f2ea;
   --panel: rgba(255, 253, 248, 0.82);
@@ -41,6 +41,11 @@
   --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 10px 30px -12px rgba(90, 70, 30, 0.25);
   --scan: transparent;
   --display-tracking: 0.04em;
+}
+
+html {
+  --lg-accent: var(--accent);
+  --lg-font: var(--font-jetbrains), ui-monospace, monospace;
 }
 
 @theme inline {
@@ -72,7 +77,7 @@ html {
   --font-display-active: var(--font-vt);
 }
 
-html[data-theme="battleworld"] {
+html[data-skin="battleworld"] {
   color-scheme: light;
   --font-display-active: var(--font-bebas);
 }
@@ -82,6 +87,39 @@ body {
   font-family: var(--font-mono);
   -webkit-font-smoothing: antialiased;
   min-height: 100dvh;
+}
+
+button,
+[role="button"],
+[role="tab"],
+[role="radio"],
+[role="menuitem"],
+[role="menuitemradio"],
+a[href],
+summary,
+label:has(input[type="checkbox"]),
+select {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="search"] {
+  cursor: text;
+}
+
+[data-skin="matrix"] .text-glow,
+[data-skin="matrix"] main p,
+[data-skin="matrix"] main h3 {
+  text-shadow: 0 0 2px #000, 0 0 8px #000;
+}
+
+[data-skin="matrix"] .text-glow {
+  text-shadow: 0 0 2px #000, 0 0 10px #000, var(--glow);
 }
 
 ::selection {
@@ -99,12 +137,12 @@ select {
   text-shadow: var(--glow);
 }
 
-[data-theme="battleworld"] .text-glow {
+[data-skin="battleworld"] .text-glow {
   color: #fdfbf6;
   -webkit-text-stroke: 0.6px rgba(120, 100, 60, 0.35);
 }
 
-[data-theme="battleworld"] h1.text-glow {
+[data-skin="battleworld"] h1.text-glow {
   letter-spacing: 0.03em;
 }
 
