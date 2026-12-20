@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, VT323 } from "next/font/google";
+import { Bebas_Neue, JetBrains_Mono, VT323 } from "next/font/google";
+import Backdrop from "@/components/Backdrop";
+import { themeBootScript } from "@/lib/theme";
 import "./globals.css";
 
 const jetbrains = JetBrains_Mono({
@@ -13,6 +15,12 @@ const vt = VT323({
   subsets: ["latin"],
 });
 
+const bebas = Bebas_Neue({
+  variable: "--font-bebas",
+  weight: "400",
+  subsets: ["latin"],
+});
+
 export const metadata: Metadata = {
   title: "Who Am I Online",
   description: "Free digital footprint search. Find every public profile tied to a username or email.",
@@ -20,13 +28,23 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#000000",
-  colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${jetbrains.variable} ${vt.variable} h-full`}>
-      <body className="scanlines relative flex min-h-full flex-col">{children}</body>
+    <html
+      lang="en"
+      data-theme="matrix"
+      suppressHydrationWarning
+      className={`${jetbrains.variable} ${vt.variable} ${bebas.variable} h-full`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
+      </head>
+      <body className="scanlines relative flex min-h-full flex-col">
+        <Backdrop />
+        {children}
+      </body>
     </html>
   );
 }
