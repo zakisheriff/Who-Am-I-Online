@@ -6,6 +6,7 @@ import { codewars } from "./codewars";
 import { devto } from "./devto";
 import { dockerhub } from "./dockerhub";
 import { duolingo } from "./duolingo";
+import { fragment } from "./fragment";
 import { freelancer } from "./freelancer";
 import { github } from "./github";
 import { gitlab } from "./gitlab";
@@ -17,6 +18,7 @@ import { leetcode } from "./leetcode";
 import { lichess } from "./lichess";
 import { mastodon } from "./mastodon";
 import { npm } from "./npm";
+import { paypal } from "./paypal";
 import { pypi } from "./pypi";
 import { reddit } from "./reddit";
 import { roblox } from "./roblox";
@@ -33,6 +35,8 @@ export const EXTRACTORS: { x: Extractor; hosts: string[] }[] = [
   { x: tiktok, hosts: ["tiktok.com"] },
   { x: freelancer, hosts: ["freelancer.com"] },
   { x: pypi, hosts: ["pypi.org"] },
+  { x: paypal, hosts: ["paypal.com", "paypal.me"] },
+  { x: fragment, hosts: ["fragment.com"] },
   { x: reddit, hosts: ["reddit.com", "old.reddit.com"] },
   { x: bluesky, hosts: ["bsky.app"] },
   { x: mastodon, hosts: ["mastodon.social", "mstdn.social", "infosec.exchange"] },
