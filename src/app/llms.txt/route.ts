@@ -2,8 +2,6 @@ import { POSTS } from "@/content";
 import { TOTAL_PLATFORMS } from "@/lib/engine";
 import { SITE } from "@/lib/site";
 
-export const dynamic = "force-static";
-
 /** llms.txt: a plain map of the site for AI answer engines. */
 export function GET() {
   const body = `# ${SITE.name}

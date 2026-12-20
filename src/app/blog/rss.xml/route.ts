@@ -1,8 +1,6 @@
 import { POSTS } from "@/content";
 import { SITE } from "@/lib/site";
 
-export const dynamic = "force-static";
-
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 export function GET() {

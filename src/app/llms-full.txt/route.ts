@@ -1,8 +1,6 @@
 import { POSTS } from "@/content";
 import { SITE } from "@/lib/site";
 
-export const dynamic = "force-static";
-
 /** Every guide in plain text, for answer engines that read whole sites. */
 export function GET() {
   const posts = POSTS.map((p) => {
