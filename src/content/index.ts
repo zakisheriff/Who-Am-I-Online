@@ -9,6 +9,7 @@ import { post as footprintCheckForParents } from "./posts/footprint-check-for-pa
 import { post as gamingAccountCleanup } from "./posts/gaming-account-cleanup";
 import { post as howWhoAmIOnlineWorks } from "./posts/how-who-am-i-online-works";
 import { post as jobSearchOnlinePresence } from "./posts/job-search-online-presence";
+import { post as removePhoneNumberFromDataBrokers } from "./posts/remove-phone-number-from-data-brokers";
 import { post as osintSelfAudit } from "./posts/osint-self-audit";
 import { post as secureAccountsYouKeep } from "./posts/secure-accounts-you-keep";
 import { post as usernameReuseRisks } from "./posts/username-reuse-risks";
@@ -27,6 +28,7 @@ export const POSTS: Post[] = [
   howWhoAmIOnlineWorks,
   jobSearchOnlinePresence,
   osintSelfAudit,
+  removePhoneNumberFromDataBrokers,
   secureAccountsYouKeep,
   usernameReuseRisks,
   whatIsADigitalFootprint,
