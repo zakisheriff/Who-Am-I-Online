@@ -31,9 +31,13 @@ export default function Home({ platforms }: { platforms: number }) {
     if (booted.current || !urlQuery) return;
     booted.current = true;
     start(urlQuery, urlMode);
-  }, [urlQuery, urlMode, start]);
-
-  useEffect(() => stop, [stop]);
+    return () => {
+      booted.current = false;
+      stop();
+    };
+    // Only the first URL query auto-runs; later searches come from the form.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const summary = useMemo(() => summarize(state.profiles), [state.profiles]);
   const active = state.status !== "idle";
