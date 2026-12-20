@@ -18,6 +18,7 @@ import { instagram } from "./instagram";
 import { keybase } from "./keybase";
 import { leetcode } from "./leetcode";
 import { lichess } from "./lichess";
+import { linkedin } from "./linkedin";
 import { mastodon } from "./mastodon";
 import { npm } from "./npm";
 import { paypal } from "./paypal";
@@ -38,6 +39,7 @@ export const EXTRACTORS: { x: Extractor; hosts: string[] }[] = [
   { x: threads, hosts: ["threads.com", "threads.net"] },
   { x: x, hosts: ["x.com", "twitter.com"] },
   { x: tiktok, hosts: ["tiktok.com"] },
+  { x: linkedin, hosts: ["linkedin.com"] },
   { x: youtube, hosts: ["youtube.com"] },
   { x: github, hosts: ["github.com"] },
   { x: gitlab, hosts: ["gitlab.com"] },
