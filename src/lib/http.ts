@@ -4,6 +4,11 @@ import { Agent, fetch as ufetch } from "undici";
 
 /** Per-check record of whether the site refused or failed to answer. */
 export const checkTrace = new AsyncLocalStorage<{ blocked: boolean }>();
+
+export function markBlocked() {
+  const trace = checkTrace.getStore();
+  if (trace) trace.blocked = true;
+}
 const WALL = /<title>\s*(Just a moment|Attention Required|Client Challenge|Access denied|Vercel Security Checkpoint|DDoS-Guard)/i;
 
 /*

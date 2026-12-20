@@ -1,5 +1,5 @@
 import type { Extractor } from "../checks";
-import { get } from "../http";
+import { get, markBlocked } from "../http";
 import { decode, parseMeta } from "../meta";
 
 const FB_UA = "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)";
@@ -17,7 +17,11 @@ export const facebook: Extractor = {
 
     const m = parseMeta(r.text);
     const title = m.title?.trim() ?? "";
-    if (!title || /^(facebook|error|log in|page not found)/i.test(title)) return null;
+    if (!title || /^(facebook|error|log in)/i.test(title) || r.url.includes("/login")) {
+      markBlocked();
+      return null;
+    }
+    if (/page not found/i.test(title)) return null;
     if (!m.image && !m.description) return null;
 
     let bio: string | undefined;

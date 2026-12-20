@@ -1,5 +1,5 @@
 import type { Extractor } from "../checks";
-import { get } from "../http";
+import { get, markBlocked } from "../http";
 import { decode, parseMeta } from "../meta";
 
 const DISCORD_UA = "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)";
@@ -14,11 +14,17 @@ export const threads: Extractor = {
     const url = `https://www.threads.com/@${encodeURIComponent(u)}`;
     const r = await get(url, { signal, headers: { "User-Agent": DISCORD_UA }, timeout: 9000 });
     if (!r || r.status !== 200) return null;
-    if (r.text.includes('rel="canonical" href="https://www.threads.com/login"')) return null;
+    if (r.text.includes('rel="canonical" href="https://www.threads.com/login"') || r.url.includes("/login")) {
+      markBlocked();
+      return null;
+    }
 
     const m = parseMeta(r.text);
     const title = m.title ?? "";
-    if (!title || /threads\s*[•·-]\s*log in/i.test(title) || title.toLowerCase() === "threads") return null;
+    if (!title || /threads\s*[•·-]\s*log in/i.test(title) || title.toLowerCase() === "threads") {
+      markBlocked();
+      return null;
+    }
     if (!title.toLowerCase().includes(`@${u.toLowerCase()}`)) return null;
 
     const nameMatch = title.match(/^(.+?)\s*\(@[^)]+\)/);
