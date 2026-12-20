@@ -1,0 +1,46 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { GlassInput, GlassSegmented } from "@zakisheriff/liquid-glass";
+import type { PlatformInfo } from "@/lib/engine";
+import { CATEGORY_LABEL } from "@/lib/format";
+
+export default function PlatformList({ items }: { items: PlatformInfo[] }) {
+  const [q, setQ] = useState("");
+  const counts = useMemo(() => {
+    const c: Record<string, number> = {};
+    for (const p of items) c[p.category] = (c[p.category] ?? 0) + 1;
+    return Object.entries(c).sort((a, b) => b[1] - a[1]);
+  }, [items]);
+  const tabs = ["all", ...counts.map(([c]) => c)];
+  const [tab, setTab] = useState(0);
+  const cat = tabs[tab];
+
+  const shown = items.filter((p) => (cat === "all" || p.category === cat) && (!q || `${p.name} ${p.host}`.toLowerCase().includes(q.toLowerCase())));
+
+  return (
+    <div className="mt-6">
+      <div className="max-w-md">
+        <GlassInput type="search" value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ("")} placeholder="Find a platform" aria-label="Find a platform" />
+      </div>
+      <div className="-mx-5 mt-4 overflow-x-auto px-5 pb-1">
+        <GlassSegmented
+          size="sm"
+          aria-label="Category"
+          options={tabs.map((c) => (c === "all" ? `All ${items.length}` : `${CATEGORY_LABEL[c] ?? c} ${counts.find(([k]) => k === c)?.[1]}`))}
+          value={tab}
+          onChange={setTab}
+        />
+      </div>
+      <p className="mt-4 text-xs text-ink-mute">{shown.length.toLocaleString("en-US")} shown</p>
+      <ul className="mt-2 grid grid-cols-1 gap-x-6 text-sm sm:grid-cols-2 lg:grid-cols-4">
+        {shown.map((p, i) => (
+          <li key={`${p.name}${i}`} className="flex items-baseline gap-2 border-b border-line py-2">
+            <span className="truncate text-ink">{p.name}</span>
+            <span className="ml-auto shrink-0 truncate text-[11px] text-ink-mute">{p.host}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
