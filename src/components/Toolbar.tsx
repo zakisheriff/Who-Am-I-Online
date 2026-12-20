@@ -63,7 +63,7 @@ export default function Toolbar({
   return (
     <div className="no-print mb-4 flex flex-wrap items-center gap-2">
       <div className="min-w-0 flex-1 sm:max-w-72">
-        <GlassInput type="search" value={filter} onChange={(e) => onFilter(e.target.value)} onClear={() => onFilter("")} placeholder="Filter results" aria-label="Filter results" tint="var(--accent)" />
+        <GlassInput type="search" value={filter} onChange={(e) => onFilter(e.target.value)} onClear={() => onFilter("")} placeholder="Filter results" aria-label="Filter results" />
       </div>
 
       <div className="relative">
