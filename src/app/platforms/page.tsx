@@ -13,7 +13,6 @@ export default function Platforms() {
   return (
     <Page wide>
       <h1 className="text-glow font-display text-5xl tracking-[var(--display-tracking)] text-accent sm:text-6xl">Platforms</h1>
-      <p className="mt-3 text-sm text-ink-dim">{TOTAL_PLATFORMS.toLocaleString("en-US")} sites checked on every search.</p>
       <PlatformList items={platformList()} />
     </Page>
   );
