@@ -203,7 +203,7 @@ select {
 }
 
 .card-in {
-  animation: card-in 0.35s ease-out both;
+  animation: card-in 0.35s ease-out backwards;
 }
 
 @keyframes sweep {
