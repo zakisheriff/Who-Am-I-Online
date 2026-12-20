@@ -101,6 +101,8 @@ export const SITES: SiteDef[] = [
   { id: "instructables", name: "Instructables", category: "other", icon: "siInstructables", url: "https://www.instructables.com/member/{u}/", pattern: WD, known: "randofo" },
   { id: "thingiverse", name: "Thingiverse", category: "other", icon: "siThingiverse", url: "https://www.thingiverse.com/{u}", deadTitles: ["Thingiverse - The community for Open Hardware"], pattern: WD, known: "makerbot" },
   { id: "openstreetmap", name: "OpenStreetMap", category: "other", icon: "siOpenstreetmap", url: "https://www.openstreetmap.org/user/{u}", pattern: WD, known: "Steve" },
+  { id: "figma", name: "Figma", category: "art", icon: "siFigma", url: "https://www.figma.com/@{u}", deadTitles: ["Figma"], pattern: WD, known: "figma" },
+  { id: "myanimelist", name: "MyAnimeList", category: "community", icon: "siMyanimelist", url: "https://myanimelist.net/profile/{u}", deadTitles: ["404 Not Found - MyAnimeList.net"], pattern: WD, known: "Xinil" },
 
   // professional & creator money
   { id: "fiverr", name: "Fiverr", category: "professional", icon: "siFiverr", url: "https://www.fiverr.com/{u}", deadTitles: ["Page not found - Fiverr"], pattern: /^[a-z0-9_]{3,30}$/i, maxBytes: 400000, known: "fiverr" },

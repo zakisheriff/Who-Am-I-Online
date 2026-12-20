@@ -4,7 +4,7 @@ export const SITE = {
   short: "whoami.online",
   tagline: "Free digital footprint search",
   description:
-    "Search a username, email or phone number across 700+ top sites and see every public profile tied to it: social, dating, gaming, adult, forums, tech and work. Free, no sign up, nothing stored.",
+    "Search a username, email or phone number across 250+ top sites and see every public profile tied to it: social, dating, gaming, adult, forums, tech and work. Free, no sign up, nothing stored.",
   author: "The Atom",
   logo: "https://whoamionline.theatom.lk/brand/logo.png",
   repo: "https://github.com/zakisheriff/Who-Am-I-Online",
