@@ -1,0 +1,129 @@
+import { createHash } from "node:crypto";
+import { CATALOG, checkCatalog, hostOf } from "./catalog";
+import { EXTRACTORS } from "./extractors";
+import { github } from "./extractors/github";
+import { gravatarProfile, type GravatarEntry } from "./extractors/gravatar";
+import { getJson } from "./http";
+import { probe } from "./probe";
+import { SITES } from "./sites";
+import type { Mode, Profile, StreamEvent } from "./types";
+
+type Task = { key: string; run: (signal: AbortSignal) => Promise<Profile | null> };
+
+const COVERED = new Set<string>([
+  ...EXTRACTORS.flatMap((e) => e.hosts),
+  ...SITES.map((s) => hostOf(s.url)),
+]);
+
+const CATALOG_TASKS = CATALOG.filter((e) => !COVERED.has(hostOf(e.u)));
+
+export const TOTAL_PLATFORMS = EXTRACTORS.length + SITES.length + CATALOG_TASKS.length;
+
+export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export const USERNAME_RE = /^[\p{L}\p{N}._\- ]{1,40}$/u;
+
+function usernameTasks(u: string): Task[] {
+  return [
+    ...EXTRACTORS.map(({ x }) => ({
+      key: x.id,
+      run: (signal: AbortSignal) => (x.pattern && !x.pattern.test(u) ? Promise.resolve(null) : x.run(u, { signal })),
+    })),
+    ...SITES.map((s) => ({ key: s.id, run: (signal: AbortSignal) => probe(s, u, signal) })),
+    ...CATALOG_TASKS.map((e) => ({ key: `c:${e.n}`, run: (signal: AbortSignal) => checkCatalog(e, u, signal) })),
+  ];
+}
+
+function emailTasks(email: string): Task[] {
+  const lower = email.trim().toLowerCase();
+  const md5 = createHash("md5").update(lower).digest("hex");
+  return [
+    {
+      key: "gravatar-email",
+      async run(signal) {
+        const r = await getJson<{ entry?: GravatarEntry[] }>(`https://en.gravatar.com/${md5}.json`, {
+          signal,
+          headers: { "User-Agent": "who-am-i-online/1.0" },
+        });
+        const d = r?.status === 200 ? r.data?.entry?.[0] : null;
+        if (!d) return null;
+        return { ...gravatarProfile(d), site: "gravatar-email", email: lower };
+      },
+    },
+    {
+      key: "github-email",
+      async run(signal) {
+        const token = process.env.GITHUB_TOKEN;
+        const r = await getJson<{ items?: { login: string }[] }>(
+          `https://api.github.com/search/users?q=${encodeURIComponent(`${lower} in:email`)}`,
+          { signal, headers: token ? { Authorization: `Bearer ${token}` } : {} },
+        );
+        const login = r?.data?.items?.[0]?.login;
+        if (!login) return null;
+        const p = await github.run(login, { signal });
+        return p ? { ...p, site: "github-email", email: p.email ?? lower } : null;
+      },
+    },
+  ];
+}
+
+export function localPart(email: string) {
+  return email.split("@")[0].split("+")[0].replace(/[^\p{L}\p{N}._-]/gu, "");
+}
+
+export async function runSearch(opts: {
+  query: string;
+  mode: Mode;
+  signal: AbortSignal;
+  emit: (e: StreamEvent) => void;
+  concurrency?: number;
+}) {
+  const { query, mode, signal, emit } = opts;
+  const started = Date.now();
+  const q = query.trim();
+  let tasks: Task[];
+  if (mode === "email") {
+    const u = localPart(q);
+    tasks = [...emailTasks(q), ...(u.length >= 2 ? usernameTasks(u) : [])];
+  } else {
+    tasks = usernameTasks(q.replace(/^@/, ""));
+  }
+
+  const total = tasks.length;
+  emit({ type: "start", total, query: q, mode });
+
+  let checked = 0;
+  let found = 0;
+  let lastProgress = 0;
+  const seen = new Set<string>();
+  let i = 0;
+
+  const worker = async () => {
+    while (!signal.aborted) {
+      const t = tasks[i++];
+      if (!t) return;
+      let p: Profile | null = null;
+      try {
+        p = await t.run(signal);
+      } catch {
+        p = null;
+      }
+      checked++;
+      if (p && !signal.aborted) {
+        const dedupe = p.url.toLowerCase().replace(/\/$/, "");
+        if (!seen.has(dedupe)) {
+          seen.add(dedupe);
+          found++;
+          emit({ type: "hit", profile: p });
+        }
+      }
+      const now = Date.now();
+      if (now - lastProgress > 200 || checked === total) {
+        lastProgress = now;
+        emit({ type: "progress", checked, total });
+      }
+    }
+  };
+
+  await Promise.all(Array.from({ length: Math.min(opts.concurrency ?? 72, total) }, worker));
+  if (!signal.aborted) emit({ type: "done", checked, found, ms: Date.now() - started });
+}
