@@ -83,6 +83,7 @@ export default function SearchPanel({
       <div className="flex items-stretch gap-2">
         <div className="min-w-0 flex-1">
           <GlassInput
+            key={tint}
             ref={input}
             type="search"
             value={q}
@@ -106,6 +107,7 @@ export default function SearchPanel({
           />
         </div>
         <GlassButton
+          key={tint}
           type="submit"
           size="lg"
           variant="filled"
