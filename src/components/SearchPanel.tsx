@@ -81,7 +81,7 @@ export default function SearchPanel({
       </div>
 
       <div className="flex items-stretch">
-        <div className="min-w-0 flex-1">
+        <div className="search-field relative min-w-0 flex-1">
           <GlassInput
             key={tint}
             ref={input}
@@ -103,20 +103,20 @@ export default function SearchPanel({
             aria-invalid={!!err}
             readOnly={running}
             tint={tint}
-            trailing={
-              <GlassButton
-                key={tint}
-                type="submit"
-                size="sm"
-                variant="filled"
-                tint={running ? undefined : tint}
-                destructive={running}
-                aria-label={running ? "Stop search" : "Search"}
-                title={running ? "Stop" : "Search"}
-                icon={<Icon name={running ? "stop" : "search"} size={15} />}
-              />
-            }
           />
+          <div className="absolute inset-y-0 right-1 flex items-center">
+            <GlassButton
+              key={tint}
+              type="submit"
+              size="sm"
+              variant="filled"
+              tint={running ? undefined : tint}
+              destructive={running}
+              aria-label={running ? "Stop search" : "Search"}
+              title={running ? "Stop" : "Search"}
+              icon={<Icon name={running ? "stop" : "search"} size={15} />}
+            />
+          </div>
         </div>
       </div>
       <p className={`mt-2 h-5 text-center text-xs ${err ? "text-danger" : "text-ink-mute"}`} aria-live="polite">

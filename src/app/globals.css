@@ -364,13 +364,7 @@ select {
   color: var(--accent);
 }
 
-/* Search button living inside the field */
-.lg-input__trailing:has(> .lg-button) {
-  display: flex;
-  flex: none;
-  align-items: center;
-  align-self: center;
-  width: auto;
-  height: auto;
-  margin-right: -8px;
+/* Search button living inside the field, clear button just left of it */
+.search-field .lg-input__field {
+  padding-right: 48px;
 }
