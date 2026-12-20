@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GlassInput } from "@zakisheriff/liquid-glass";
 import type { PlatformInfo } from "@/lib/engine";
 import { CATEGORY_LABEL } from "@/lib/format";
@@ -29,6 +29,12 @@ export default function PlatformList({ items: initial }: { items: Item[] }) {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (saved) reveal(saved).then((ok) => ok || localStorage.removeItem(ADMIN));
   }, [reveal]);
+  // On phones there is no Option key: pressing and holding the Adult chip for 2 seconds does the same.
+  const hold = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const endHold = () => {
+    if (hold.current) clearTimeout(hold.current);
+    hold.current = null;
+  };
   const unlock = async () => {
     const key = window.prompt("Admin key");
     if (key && (await reveal(key))) localStorage.setItem(ADMIN, key);
@@ -59,6 +65,21 @@ export default function PlatformList({ items: initial }: { items: Item[] }) {
               setTab(i);
               if (c === "adult" && e.altKey) unlock();
             }}
+            {...(c === "adult" && {
+              onPointerDown: (e: React.PointerEvent) => {
+                if (e.pointerType === "mouse") return;
+                endHold();
+                hold.current = setTimeout(() => {
+                  hold.current = null;
+                  unlock();
+                }, 2000);
+              },
+              onPointerUp: endHold,
+              onPointerLeave: endHold,
+              onPointerCancel: endHold,
+              onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+              style: { WebkitTouchCallout: "none", userSelect: "none" } as React.CSSProperties,
+            })}
             className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
               i === tab ? "border-accent bg-accent text-on-accent" : "border-line text-ink-dim hover:border-line-strong hover:text-accent"
             }`}
