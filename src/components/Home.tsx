@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useSearch } from "@/hooks/useSearch";
@@ -53,8 +54,10 @@ export default function Home({ platforms }: { platforms: number }) {
           WHO AM I ONLINE?
         </h1>
         {!active && (
-          <p className="mt-6 text-sm text-ink-dim">
-            {platforms.toLocaleString("en-US")} platforms
+          <p className="mt-6 text-sm">
+            <Link href="/platforms" className="text-ink-dim underline decoration-dotted underline-offset-4 transition-colors hover:text-accent" title={`${platforms.toLocaleString("en-US")} platforms`}>
+              Platforms
+            </Link>
           </p>
         )}
         <div className="mt-10">
