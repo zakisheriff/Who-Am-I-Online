@@ -57,7 +57,7 @@ function ProfileCard({ p, list }: { p: Profile; list?: boolean }) {
   const hasStats = [p.followers, p.following, p.posts, p.likes].some((n) => n !== undefined);
 
   return (
-    <article className={`panel card-in tilt group overflow-hidden rounded-xl ${list ? "mb-3" : ""} transition-colors hover:border-line-strong ${list ? "flex flex-col sm:flex-row" : ""}`}>
+    <article className={`panel card-in tilt group relative cursor-pointer overflow-hidden rounded-xl ${list ? "mb-3" : ""} transition-colors hover:border-line-strong ${list ? "flex flex-col sm:flex-row" : ""}`}>
       {p.banner && !bannerBroken && !list && (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={p.banner} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setBannerBroken(true)} className="h-20 w-full object-cover opacity-90" />
@@ -69,13 +69,15 @@ function ProfileCard({ p, list }: { p: Profile; list?: boolean }) {
             <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-accent">
               <Glyph path={p.glyph} size={12} />
               <span className="truncate">{p.platform}</span>
-              <a href={p.url} target="_blank" rel="noreferrer noopener" aria-label={`Open ${p.platform} profile`} className="text-ink-mute hover:text-accent">
-                <Icon name="external" size={12} />
-              </a>
+              <Icon name="external" size={12} className="text-ink-mute transition-colors group-hover:text-accent" />
               {p.verified && <Icon name="check" size={12} className="text-accent" aria-label="Verified" />}
               <span className="ml-auto rounded border border-line px-1.5 py-px text-[10px] text-ink-mute">{CATEGORY_LABEL[p.category] ?? p.category}</span>
             </div>
-            <h3 className="mt-0.5 truncate text-[15px] font-semibold text-ink">{p.name ?? p.username ?? hostname(p.url)}</h3>
+            <h3 className="mt-0.5 truncate text-[15px] font-semibold text-ink">
+              <a href={p.url} target="_blank" rel="noreferrer noopener" aria-label={`Open ${p.platform} profile`} className="after:absolute after:inset-0 after:z-[1] after:content-['']">
+                {p.name ?? p.username ?? hostname(p.url)}
+              </a>
+            </h3>
             {p.username && <p className="truncate text-xs text-ink-dim">@{p.username}</p>}
           </div>
         </div>
@@ -95,7 +97,7 @@ function ProfileCard({ p, list }: { p: Profile; list?: boolean }) {
           </p>
         )}
         {p.bio && p.bio.length > 160 && (
-          <button onClick={() => setBioOpen((v) => !v)} className="mt-1 text-xs text-ink-mute hover:text-accent">
+          <button onClick={() => setBioOpen((v) => !v)} className="relative z-[2] mt-1 text-xs text-ink-mute hover:text-accent">
             {bioOpen ? "Show less" : "Show more"}
           </button>
         )}
@@ -108,7 +110,7 @@ function ProfileCard({ p, list }: { p: Profile; list?: boolean }) {
                 <dt className="text-ink-mute">{f.label}:</dt>
                 <dd className="min-w-0 truncate text-ink">
                   {f.href ? (
-                    <a href={f.href} target="_blank" rel="noreferrer noopener" className="hover:text-accent">
+                    <a href={f.href} target="_blank" rel="noreferrer noopener" className="relative z-[2] hover:text-accent">
                       {f.value}
                     </a>
                   ) : (
@@ -122,18 +124,18 @@ function ProfileCard({ p, list }: { p: Profile; list?: boolean }) {
 
         {fields.length > 0 && (
           <div className="mt-3">
-            <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex items-center gap-1 text-xs text-ink-mute hover:text-accent">
+            <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="relative z-[2] flex items-center gap-1 text-xs text-ink-mute hover:text-accent">
               <Icon name="chevron" size={12} className={`transition-transform ${open ? "rotate-180" : ""}`} />
               {open ? "Hide fields" : `+${fields.length} more field${fields.length > 1 ? "s" : ""}`}
             </button>
             {open && (
-              <dl className="mt-2 space-y-1 border-l border-line pl-3 text-xs">
+              <dl className="relative z-[2] mt-2 space-y-1 border-l border-line pl-3 text-xs">
                 {fields.map((f, i) => (
                   <div key={`${f.label}${i}`} className="flex gap-2">
                     <dt className="shrink-0 text-ink-mute">{f.label}:</dt>
                     <dd className="min-w-0 break-words text-ink">
                       {f.href ? (
-                        <a href={f.href} target="_blank" rel="noreferrer noopener" className="hover:text-accent">
+                        <a href={f.href} target="_blank" rel="noreferrer noopener" className="relative z-[2] hover:text-accent">
                           {f.value}
                         </a>
                       ) : (
@@ -148,14 +150,12 @@ function ProfileCard({ p, list }: { p: Profile; list?: boolean }) {
         )}
 
         <div className="mt-3 flex items-center justify-between border-t border-line pt-2.5 text-[11px]">
-          <a href={p.url} target="_blank" rel="noreferrer noopener" className="truncate text-ink-mute hover:text-accent">
-            {hostname(p.url)}
-          </a>
+          <span className="truncate text-ink-mute">{hostname(p.url)}</span>
           <a
             href={deleteUrl(p.site, p.platform)}
             target="_blank"
             rel="noreferrer noopener"
-            className="flex shrink-0 items-center gap-1 text-ink-mute opacity-70 transition hover:text-danger hover:opacity-100"
+            className="relative z-[2] flex shrink-0 items-center gap-1 text-ink-mute opacity-70 transition hover:text-danger hover:opacity-100"
           >
             <Icon name="trash" size={11} />
             Remove account
