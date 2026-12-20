@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { THEME_KEY as KEY } from "./theme-boot";
 
 export type Theme = "matrix" | "battleworld";
 export const THEMES: { id: Theme; label: string }[] = [
@@ -8,7 +9,6 @@ export const THEMES: { id: Theme; label: string }[] = [
   { id: "battleworld", label: "Battleworld" },
 ];
 
-const KEY = "waio-theme";
 const listeners = new Set<() => void>();
 
 function read(): Theme {
@@ -35,5 +35,3 @@ export function useTheme(): Theme {
   );
 }
 
-/** Runs before paint so the saved theme never flashes. */
-export const themeBootScript = `try{var t=localStorage.getItem("${KEY}");if(t==="battleworld"||t==="matrix")document.documentElement.dataset.theme=t;}catch(e){}`;
