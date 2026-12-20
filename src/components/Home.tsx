@@ -50,7 +50,7 @@ export default function Home({ platforms }: { platforms: number }) {
             active ? "text-4xl sm:text-5xl" : "text-6xl sm:text-8xl"
           }`}
         >
-          Who am I online?
+          WHO AM I ONLINE?
         </h1>
         {!active && (
           <p className="mt-6 text-sm text-ink-dim">
