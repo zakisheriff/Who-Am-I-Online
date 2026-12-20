@@ -6,7 +6,7 @@ import Icon, { type IconName } from "./Icon";
 
 function Panel({ title, icon, count, children, action }: { title: string; icon: IconName; count: number; children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <section className="panel card-in mb-3 break-inside-avoid rounded-xl p-3.5">
+    <section className="panel card-in rounded-xl p-3.5">
       <header className="mb-2.5 flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-ink-dim">
         <Icon name={icon} size={12} className="text-accent" />
         {title} <span className="text-ink-mute">({count})</span>
@@ -35,13 +35,56 @@ function Chips({ items, onPick, active }: { items: string[]; onPick: (v: string)
   );
 }
 
-export default function SummaryPanels({ s, filter, onFilter }: { s: Summary; filter: string; onFilter: (v: string) => void }) {
+const chipWeight = (items: string[]) => 52 + Math.ceil(items.reduce((a, v) => a + v.length + 4, 0) / 34) * 30;
+
+export function summaryItems(s: Summary, filter: string, onFilter: (v: string) => void) {
+  const out: { key: string; weight: number; node: React.ReactNode }[] = [];
+  if (s.avatars.length) out.push({ key: "s-avatars", weight: 60 + Math.ceil(Math.min(s.avatars.length, 16) / 8) * 46, node: <Avatars s={s} /> });
+  if (s.banners.length) out.push({ key: "s-banners", weight: 60 + Math.ceil(s.banners.length / 2) * 54, node: <Banners s={s} /> });
+  const chips: [string, string, IconName, string[]][] = [
+    ["s-usernames", "Usernames", "at", s.usernames],
+    ["s-names", "Names", "user", s.names],
+    ["s-emails", "Emails", "mail", s.emails],
+    ["s-locations", "Locations", "pin", s.locations],
+    ["s-websites", "Websites", "link", s.websites],
+  ];
+  for (const [key, title, icon, items] of chips) {
+    if (!items.length) continue;
+    out.push({
+      key,
+      weight: chipWeight(items),
+      node: (
+        <Panel title={title} icon={icon} count={items.length}>
+          <Chips items={items} onPick={onFilter} active={filter} />
+        </Panel>
+      ),
+    });
+  }
+  return out;
+}
+
+function Banners({ s }: { s: Summary }) {
+  return (
+    <Panel title="Banners" icon="image" count={s.banners.length}>
+      <div className="grid grid-cols-2 gap-1.5">
+        {s.banners.map((b) => (
+          <a key={b.src} href={b.profile.url} target="_blank" rel="noreferrer noopener" title={b.profile.platform}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={b.src} alt={b.profile.platform} loading="lazy" referrerPolicy="no-referrer" className="h-12 w-full rounded-md border border-line object-cover" />
+          </a>
+        ))}
+      </div>
+    </Panel>
+  );
+}
+
+function Avatars({ s }: { s: Summary }) {
   const [expanded, setExpanded] = useState(false);
   const avatars = expanded ? s.avatars : s.avatars.slice(0, 16);
 
   return (
     <>
-      {s.avatars.length > 0 && (
+      {(
         <Panel
           title="Profile pictures"
           icon="user"
@@ -69,43 +112,6 @@ export default function SummaryPanels({ s, filter, onFilter }: { s: Summary; fil
               </a>
             ))}
           </div>
-        </Panel>
-      )}
-      {s.banners.length > 0 && (
-        <Panel title="Banners" icon="image" count={s.banners.length}>
-          <div className="grid grid-cols-2 gap-1.5">
-            {s.banners.map((b) => (
-              <a key={b.src} href={b.profile.url} target="_blank" rel="noreferrer noopener" title={b.profile.platform}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={b.src} alt={b.profile.platform} loading="lazy" referrerPolicy="no-referrer" className="h-12 w-full rounded-md border border-line object-cover" />
-              </a>
-            ))}
-          </div>
-        </Panel>
-      )}
-      {s.usernames.length > 0 && (
-        <Panel title="Usernames" icon="at" count={s.usernames.length}>
-          <Chips items={s.usernames} onPick={onFilter} active={filter} />
-        </Panel>
-      )}
-      {s.names.length > 0 && (
-        <Panel title="Names" icon="user" count={s.names.length}>
-          <Chips items={s.names} onPick={onFilter} active={filter} />
-        </Panel>
-      )}
-      {s.emails.length > 0 && (
-        <Panel title="Emails" icon="mail" count={s.emails.length}>
-          <Chips items={s.emails} onPick={onFilter} active={filter} />
-        </Panel>
-      )}
-      {s.locations.length > 0 && (
-        <Panel title="Locations" icon="pin" count={s.locations.length}>
-          <Chips items={s.locations} onPick={onFilter} active={filter} />
-        </Panel>
-      )}
-      {s.websites.length > 0 && (
-        <Panel title="Websites" icon="link" count={s.websites.length}>
-          <Chips items={s.websites} onPick={onFilter} active={filter} />
         </Panel>
       )}
     </>

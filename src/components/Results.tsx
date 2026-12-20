@@ -6,8 +6,18 @@ import { exportCSV, exportJSON, exportPrint, exportText } from "@/lib/export";
 import { summarize, type Summary } from "@/lib/summary";
 import type { Profile } from "@/lib/types";
 import ProfileCard from "./ProfileCard";
-import SummaryPanels from "./SummaryPanels";
+import Masonry from "./Masonry";
+import { summaryItems } from "./SummaryPanels";
 import Toolbar, { type Sort, type View } from "./Toolbar";
+
+const cardWeight = (p: Profile) =>
+  96 +
+  (p.banner ? 80 : 0) +
+  ([p.followers, p.following, p.posts, p.likes].some((n) => n !== undefined) ? 26 : 0) +
+  (p.bio ? Math.min(3, Math.ceil(p.bio.length / 42)) * 21 + 12 : 0) +
+  [p.location, p.email, p.website, p.joined, p.lastActive].filter(Boolean).length * 19 +
+  (p.fields?.length ? 26 : 0) +
+  44;
 
 const richness = (p: Profile) =>
   [p.name, p.avatar, p.bio, p.location, p.email, p.website, p.joined, p.lastActive, p.banner, p.followers, p.posts].filter((v) => v !== undefined && v !== "").length +
@@ -85,12 +95,12 @@ export default function Results({ state, summary }: { state: SearchState; summar
           )}
         </div>
       ) : view === "grid" ? (
-        <div className="columns-1 gap-3 sm:columns-2 lg:columns-3">
-          <SummaryPanels s={visibleSummary} filter={filter} onFilter={setFilter} />
-          {shown.map((p) => (
-            <ProfileCard key={p.url} p={p} />
-          ))}
-        </div>
+        <Masonry
+          items={[
+            ...summaryItems(visibleSummary, filter, setFilter),
+            ...shown.map((p) => ({ key: p.url, weight: cardWeight(p), node: <ProfileCard p={p} /> })),
+          ]}
+        />
       ) : (
         <div className="mx-auto max-w-3xl">
           {shown.map((p) => (
