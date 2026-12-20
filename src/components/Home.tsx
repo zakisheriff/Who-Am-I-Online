@@ -51,7 +51,11 @@ export default function Home({ platforms }: { platforms: number }) {
             active ? "text-4xl sm:text-5xl" : "text-6xl sm:text-8xl"
           }`}
         >
-          WHO AM I ONLINE?
+          {/* A full load, so the search, results and field all start fresh. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a href="/" className="cursor-pointer" aria-label="Who Am I Online home">
+            WHO AM I ONLINE?
+          </a>
         </h1>
         {!active && (
           <p className="mt-6 text-sm">
