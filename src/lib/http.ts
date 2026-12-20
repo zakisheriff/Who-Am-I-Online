@@ -68,6 +68,18 @@ export type FetchResult = {
 
 export async function get(
   url: string,
+  opts: Parameters<typeof getOnce>[1] & { retry?: boolean } = {},
+): Promise<FetchResult | null> {
+  const first = await getOnce(url, opts);
+  if (opts.retry === false || opts.signal?.aborted) return first;
+  if (first && first.status !== 429 && first.status < 500) return first;
+  await new Promise((r) => setTimeout(r, 700 + Math.random() * 600));
+  if (opts.signal?.aborted) return first;
+  return (await getOnce(url, opts)) ?? first;
+}
+
+async function getOnce(
+  url: string,
   opts: { signal?: AbortSignal; timeout?: number; maxBytes?: number; headers?: Record<string, string>; method?: string; body?: string; redirect?: RequestRedirect } = {},
 ): Promise<FetchResult | null> {
   const ctrl = new AbortController();

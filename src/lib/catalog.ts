@@ -61,7 +61,7 @@ export async function checkCatalog(e: Entry, username: string, signal: AbortSign
   const enc = encodeURIComponent(username);
   const url = e.u.replace(/\{u\}/g, enc);
   const target = (e.p ?? e.u).replace(/\{u\}/g, enc);
-  const r = await get(target, { signal, timeout: 8000, redirect: e.c === "r" ? "manual" : "follow" });
+  const r = await get(target, { signal, timeout: 8000, retry: false, redirect: e.c === "r" ? "manual" : "follow" });
   if (!r || !catalogMatch(e, r.status, r.text)) return null;
 
   const profile: Profile = {
