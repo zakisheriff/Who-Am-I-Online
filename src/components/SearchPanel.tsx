@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Mode } from "@/lib/types";
+import { GlassButton, GlassInput, GlassSegmented } from "@zakisheriff/liquid-glass";
 import Icon from "./Icon";
 
 const MODES: { id: Mode; label: string; icon: "at" | "mail"; placeholder: string }[] = [
@@ -60,45 +61,31 @@ export default function SearchPanel({
 
   return (
     <form onSubmit={submit} className="mx-auto w-full max-w-xl" role="search">
-      <div role="tablist" aria-label="Search by" className="mb-3 flex justify-center gap-1">
-        {MODES.map((m) => {
-          const on = m.id === mode;
-          return (
-            <button
-              key={m.id}
-              type="button"
-              role="tab"
-              aria-selected={on}
-              disabled={running}
-              onClick={() => {
-                setMode(m.id);
-                setErr("");
-                input.current?.focus();
-              }}
-              className={`flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm transition-all disabled:opacity-50 ${
-                on ? "border-accent bg-accent text-on-accent" : "border-line text-ink-dim hover:border-line-strong hover:text-accent"
-              }`}
-            >
-              <Icon name={m.icon} size={14} />
-              {m.label}
-            </button>
-          );
-        })}
+      <div className="mb-3 flex justify-center">
+        <GlassSegmented
+          aria-label="Search by"
+          options={MODES.map((m) => ({ label: m.label, icon: <Icon name={m.icon} size={14} /> }))}
+          value={MODES.findIndex((m) => m.id === mode)}
+          onChange={(i) => {
+            if (running) return;
+            setMode(MODES[i].id);
+            setErr("");
+            input.current?.focus();
+          }}
+        />
       </div>
 
-      <div className="flex gap-2">
-        <label className={`panel group relative flex flex-1 items-center rounded-lg transition-shadow focus-within:box-glow ${err ? "border-danger" : ""}`}>
-          <span className="pointer-events-none pl-3.5 text-ink-mute group-focus-within:text-accent">
-            <Icon name="search" />
-          </span>
-          <input
+      <div className="flex items-stretch gap-2">
+        <div className={`min-w-0 flex-1 ${err ? "rounded-full ring-1 ring-danger" : ""}`}>
+          <GlassInput
             ref={input}
+            type="search"
             value={q}
             onChange={(e) => {
               setQ(e.target.value);
               if (err) setErr("");
             }}
-            type={mode === "email" ? "email" : "text"}
+            onClear={() => setQ("")}
             inputMode={mode === "email" ? "email" : "text"}
             autoComplete="off"
             autoCapitalize="off"
@@ -109,19 +96,20 @@ export default function SearchPanel({
             aria-label={current.label}
             aria-invalid={!!err}
             readOnly={running}
-            className="h-12 w-full bg-transparent px-3 text-[16px] text-ink outline-none placeholder:text-ink-mute"
+            tint="var(--accent)"
+            trailing={<kbd className="hidden rounded border border-line px-1.5 text-xs text-ink-mute sm:block">/</kbd>}
           />
-          <kbd className="mr-3 hidden rounded border border-line px-1.5 text-xs text-ink-mute sm:block">/</kbd>
-        </label>
-        <button
+        </div>
+        <GlassButton
           type="submit"
-          className={`flex h-12 items-center gap-2 rounded-lg px-5 text-sm font-semibold uppercase tracking-wider transition-all active:scale-[0.97] ${
-            running ? "border border-danger bg-danger/10 text-danger hover:bg-danger/20" : "bg-accent text-on-accent hover:brightness-110"
-          }`}
+          size="lg"
+          variant="filled"
+          tint={running ? undefined : "var(--accent)"}
+          destructive={running}
+          icon={<Icon name={running ? "stop" : "arrow"} size={15} />}
         >
-          <Icon name={running ? "stop" : "arrow"} size={15} />
           {running ? "Stop" : "Search"}
-        </button>
+        </GlassButton>
       </div>
       <p className={`mt-2 h-5 text-center text-xs ${err ? "text-danger" : "text-ink-mute"}`} aria-live="polite">
         {err || "Free forever · no sign up · nothing stored"}
