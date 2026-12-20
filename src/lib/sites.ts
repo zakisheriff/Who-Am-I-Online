@@ -22,6 +22,8 @@ export type SiteDef = {
   lower?: boolean;
   /** Use OG meta from the page for name/avatar/bio. Defaults to true. */
   meta?: boolean;
+  /** Read this many bytes instead of the default cap (for heavy pages). */
+  maxBytes?: number;
   /** Page titles that mean "no such user" even on a 200. */
   deadTitles?: string[];
   /** Final URLs containing any of these mean the site bounced us. */
@@ -36,6 +38,7 @@ const SUB = /^[a-z0-9-]{2,40}$/i;
 
 export const SITES: SiteDef[] = [
   // social
+  { id: "pinterest", name: "Pinterest", category: "social", icon: "siPinterest", url: "https://www.pinterest.com/{u}/", probe: "https://www.pinterest.com/{u}/feed.rss", present: ["<rss"], meta: false, pattern: W, known: "marthastewart" },
   { id: "youtube", name: "YouTube", category: "video", icon: "siYoutube", url: "https://www.youtube.com/@{u}", pattern: WD, known: "mkbhd" },
   { id: "telegram", name: "Telegram", category: "social", icon: "siTelegram", url: "https://t.me/{u}", present: ["tgme_page_title"], pattern: /^[a-z][a-z0-9_]{4,31}$/i, known: "durov" },
   { id: "tumblr", name: "Tumblr", category: "social", icon: "siTumblr", url: "https://{u}.tumblr.com", pattern: SUB, known: "staff" },
@@ -74,6 +77,7 @@ export const SITES: SiteDef[] = [
   { id: "habr", name: "Habr", category: "writing", icon: "siHabr", url: "https://habr.com/en/users/{u}/", pattern: WD, known: "boomburum" },
 
   // developer
+  { id: "replicate", name: "Replicate", category: "dev", icon: "siReplicate", url: "https://replicate.com/{u}", pattern: WD, known: "zeke" },
   { id: "pypi", name: "PyPI", category: "dev", icon: "siPypi", url: "https://pypi.org/user/{u}/", pattern: WD, known: "kennethreitz" },
   { id: "codepen", name: "CodePen", category: "dev", icon: "siCodepen", url: "https://codepen.io/{u}", pattern: WD, known: "chriscoyier" },
   { id: "exercism", name: "Exercism", category: "dev", icon: "siExercism", url: "https://exercism.org/profiles/{u}", pattern: WD, known: "iHiD" },

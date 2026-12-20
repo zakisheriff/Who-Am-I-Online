@@ -24,7 +24,7 @@ export function matches(site: SiteDef, status: number, finalUrl: string, body: s
     if (!path.includes(want) && !path.includes(want.replace(/ /g, "+")) && !path.includes(want.replace(/ /g, "%20"))) return false;
   }
   if (site.rejectUrl?.some((s) => finalUrl.includes(s))) return false;
-  const title = parseMeta(body.slice(0, 40_000)).title ?? "";
+  const title = parseMeta(body.slice(0, site.maxBytes ?? 40_000)).title ?? "";
   if (WALL_TITLES.some((t) => title.startsWith(t)) || site.deadTitles?.includes(title)) return false;
   if (site.absent?.some((s) => body.includes(s))) return false;
   if (site.present && !site.present.some((s) => body.includes(s))) return false;
@@ -35,7 +35,7 @@ export async function probe(site: SiteDef, username: string, signal: AbortSignal
   if (site.pattern && !site.pattern.test(username)) return null;
   const u = site.lower ? username.toLowerCase() : username;
   const target = fill(site.probe ?? site.url, u);
-  const r = await get(target, { signal });
+  const r = await get(target, { signal, maxBytes: site.maxBytes });
   if (!r || !matches(site, r.status, r.url || target, r.text, u)) return null;
 
   const url = fill(site.url, u);
