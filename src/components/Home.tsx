@@ -42,6 +42,11 @@ export default function Home({ platforms }: { platforms: number }) {
 
   const summary = useMemo(() => summarize(state.profiles), [state.profiles]);
   const active = state.status !== "idle";
+  const platformsLink = (
+    <Link href="/platforms" className="text-ink-dim underline decoration-dotted underline-offset-4 transition-colors hover:text-accent" title={`${platforms.toLocaleString("en-US")} platforms`}>
+      Platforms
+    </Link>
+  );
 
   return (
     <main className="relative z-10 flex flex-1 flex-col">
@@ -57,16 +62,12 @@ export default function Home({ platforms }: { platforms: number }) {
             WHO AM I ONLINE?
           </a>
         </h1>
-        {!active && (
-          <p className="mt-6 text-sm">
-            <Link href="/platforms" className="text-ink-dim underline decoration-dotted underline-offset-4 transition-colors hover:text-accent" title={`${platforms.toLocaleString("en-US")} platforms`}>
-              Platforms
-            </Link>
-          </p>
-        )}
+        {/* Above the search on wider screens, below it on phones. */}
+        {!active && <p className="mt-6 hidden text-sm sm:block">{platformsLink}</p>}
         <div className="mt-10">
           <SearchPanel running={state.status === "running"} initialQuery={urlQuery} initialMode={urlMode} onSearch={search} onStop={stop} />
         </div>
+        {!active && <p className="mt-6 text-sm sm:hidden">{platformsLink}</p>}
         <ProgressLine state={state} earliest={summary.earliest} latest={summary.latest} />
       </section>
       <Results state={state} summary={summary} />
