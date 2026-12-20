@@ -102,7 +102,7 @@ export default function SearchPanel({
               setQ(e.target.value);
               if (err) setErr("");
             }}
-            onClear={() => setQ("")}
+            onClear={running ? undefined : () => setQ("")}
             inputMode={mode === "email" ? "email" : mode === "phone" ? "tel" : "text"}
             autoComplete="off"
             autoCapitalize="off"

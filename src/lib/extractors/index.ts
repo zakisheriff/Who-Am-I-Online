@@ -1,4 +1,5 @@
 import type { Extractor } from "../checks";
+import { bandlab } from "./bandlab";
 import { bluesky } from "./bluesky";
 import { chess } from "./chess";
 import { codeforces } from "./codeforces";
@@ -9,6 +10,7 @@ import { duolingo } from "./duolingo";
 import { facebook } from "./facebook";
 import { fragment } from "./fragment";
 import { freelancer } from "./freelancer";
+import { gettr } from "./gettr";
 import { github } from "./github";
 import { gitlab } from "./gitlab";
 import { gravatar } from "./gravatar";
@@ -41,6 +43,8 @@ export const EXTRACTORS: { x: Extractor; hosts: string[] }[] = [
   { x: tiktok, hosts: ["tiktok.com"] },
   { x: linkedin, hosts: ["linkedin.com"] },
   { x: youtube, hosts: ["youtube.com"] },
+  { x: bandlab, hosts: ["bandlab.com"] },
+  { x: gettr, hosts: ["gettr.com"] },
   { x: github, hosts: ["github.com"] },
   { x: gitlab, hosts: ["gitlab.com"] },
   { x: freelancer, hosts: ["freelancer.com"] },

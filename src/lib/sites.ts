@@ -46,6 +46,7 @@ export const SITES: SiteDef[] = [
   { id: "vk", name: "VK", category: "social", icon: "siVk", url: "https://vk.com/{u}", absent: ["404 Not Found", "Page not found"], pattern: WD, known: "durov" },
   { id: "snapchat", name: "Snapchat", category: "social", icon: "siSnapchat", url: "https://www.snapchat.com/add/{u}", pattern: /^[a-z][a-z0-9_.-]{2,14}$/i, known: "djkhaled305" },
   { id: "linktree", name: "Linktree", category: "social", icon: "siLinktree", url: "https://linktr.ee/{u}", pattern: WD, known: "selenagomez" },
+  { id: "ngl", name: "NGL", category: "social", url: "https://ngl.link/{u}", pattern: WD, known: "misfxr" },
   { id: "beacons", name: "Beacons", category: "social", url: "https://beacons.ai/{u}", pattern: WD, known: "tiffanyferg" },
   { id: "aboutme", name: "About.me", category: "social", icon: "siAboutdotme", url: "https://about.me/{u}", pattern: WD, known: "john" },
   { id: "disqus", name: "Disqus", category: "community", icon: "siDisqus", url: "https://disqus.com/by/{u}/", pattern: WD, known: "disqus" },
