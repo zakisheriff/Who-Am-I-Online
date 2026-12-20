@@ -4,7 +4,7 @@
 [data-theme="matrix"] {
   --bg: #000000;
   --bg-soft: #030803;
-  --panel: rgba(2, 12, 4, 0.78);
+  --panel: rgba(1, 8, 3, 0.9);
   --panel-solid: #020c04;
   --line: rgba(0, 255, 65, 0.16);
   --line-strong: rgba(0, 255, 65, 0.42);
@@ -117,8 +117,8 @@ select {
   background: var(--panel);
   border: 1px solid var(--line);
   box-shadow: var(--card-shadow);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .scanlines::after {
