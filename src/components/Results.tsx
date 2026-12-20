@@ -7,6 +7,7 @@ import { summarize, type Summary } from "@/lib/summary";
 import type { Profile } from "@/lib/types";
 import ProfileCard from "./ProfileCard";
 import BrokerExposure from "./BrokerExposure";
+import CheckYourself from "./CheckYourself";
 import Coverage from "./Coverage";
 import Masonry from "./Masonry";
 import { summaryItems } from "./SummaryPanels";
@@ -111,6 +112,7 @@ export default function Results({ state, summary }: { state: SearchState; summar
           ))}
         </div>
       )}
+      <CheckYourself state={state} />
       <BrokerExposure profiles={state.profiles} />
       <Coverage state={state} />
     </section>
