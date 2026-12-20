@@ -14,6 +14,7 @@ export default function Backdrop() {
     if (theme !== "battleworld" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let raf = 0;
     const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => {
         const x = e.clientX / window.innerWidth - 0.5;

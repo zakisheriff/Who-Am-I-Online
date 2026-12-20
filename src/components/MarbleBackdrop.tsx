@@ -53,6 +53,7 @@ export default function MarbleBackdrop({ className = "" }: { className?: string 
     let w = 0;
     let h = 0;
     let start = 0;
+    let animated = false;
 
     const paintBase = () => {
       const g = ctx.createLinearGradient(0, 0, w, h);
@@ -107,20 +108,29 @@ export default function MarbleBackdrop({ className = "" }: { className?: string 
       paintBase();
       veins.forEach((v) => strokeVein(v, v.pts.length * ease));
       if (p < 1) raf = requestAnimationFrame(frame);
+      else animated = true;
     };
 
     const resize = () => {
+      const nextW = canvas.clientWidth;
+      const nextH = canvas.clientHeight;
+      // Mobile browsers fire resize when the address bar hides/shows during scroll;
+      // ignore height-only changes once drawn so the gold veins never re-loop.
+      if (animated && nextW === w && Math.abs(nextH - h) < 160) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = canvas.clientWidth;
-      h = canvas.clientHeight;
+      w = nextW;
+      h = nextH;
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       veins = makeVeins(w, h, rng(42));
       cancelAnimationFrame(raf);
-      start = 0;
-      if (reduce) frame(1e9);
-      else raf = requestAnimationFrame(frame);
+      if (reduce || animated) {
+        frame(1e9);
+      } else {
+        start = 0;
+        raf = requestAnimationFrame(frame);
+      }
     };
 
     resize();
