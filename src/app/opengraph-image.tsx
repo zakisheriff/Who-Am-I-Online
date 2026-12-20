@@ -19,7 +19,7 @@ export default function OG() {
             </div>
           ))}
         </div>
-        <div style={{ fontSize: 92, fontWeight: 700, textShadow: "0 0 24px #00ff41" }}>Who are you online?</div>
+        <div style={{ fontSize: 92, fontWeight: 700, textShadow: "0 0 24px #00ff41" }}>Who am I online?</div>
         <div style={{ fontSize: 34, color: "#e4ffe9", marginTop: 24 }}>{`Search ${TOTAL_PLATFORMS.toLocaleString("en-US")} platforms by username or email`}</div>
         <div style={{ fontSize: 28, color: "#9fe6b1", marginTop: 16 }}>whoamionline.theatom.lk</div>
       </div>
