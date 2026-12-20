@@ -62,12 +62,10 @@ export default function Home({ platforms }: { platforms: number }) {
             WHO AM I ONLINE?
           </a>
         </h1>
-        {/* Above the search on wider screens, below it on phones. */}
-        {!active && <p className="mt-6 hidden text-sm sm:block">{platformsLink}</p>}
         <div className="mt-10">
           <SearchPanel running={state.status === "running"} initialQuery={urlQuery} initialMode={urlMode} onSearch={search} onStop={stop} />
         </div>
-        {!active && <p className="mt-6 text-sm sm:hidden">{platformsLink}</p>}
+        {!active && <p className="mt-6 text-sm">{platformsLink}</p>}
         <ProgressLine state={state} earliest={summary.earliest} latest={summary.latest} />
       </section>
       <Results state={state} summary={summary} />
