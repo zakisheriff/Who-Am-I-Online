@@ -62,7 +62,7 @@ export default function Toolbar({
 
   return (
     <div className="no-print mb-4 flex flex-wrap items-center gap-2">
-      <div className="min-w-0 flex-1 sm:max-w-72">
+      <div className="w-full min-w-0 sm:w-auto sm:flex-1 sm:max-w-72">
         <GlassInput type="search" value={filter} onChange={(e) => onFilter(e.target.value)} onClear={() => onFilter("")} placeholder="Filter results" aria-label="Filter results" />
       </div>
 
@@ -91,6 +91,8 @@ export default function Toolbar({
         <span className="hidden text-xs text-ink-mute sm:inline">{SORTS.find((s) => s.id === sort)!.label}</span>
         <GlassMenu
           aria-label="Sort results"
+          align="start"
+          width={200}
           icon={<Icon name="sort" size={16} />}
           check={<Icon name="check" size={13} />}
           items={SORTS.map((s) => ({ label: s.label, checked: s.id === sort, onSelect: () => onSort(s.id) }))}
@@ -107,6 +109,8 @@ export default function Toolbar({
         />
         <GlassMenu
           aria-label="Export results"
+          align="end"
+          width={200}
           icon={<Icon name="download" size={16} />}
           items={EXPORTS.map((x) => ({ label: x.label, icon: <Icon name={x.icon} size={14} />, disabled, onSelect: () => onExport(x.id) }))}
         />
