@@ -206,6 +206,95 @@ function emailTasks(email: string): Task[] {
         };
       },
     },
+    {
+      key: "replit-email",
+      platform: "Replit (email)",
+      category: "dev",
+      url: "https://replit.com/",
+      async run(signal) {
+        const r = await getJson<{ exists?: boolean }>("https://replit.com/data/user/exists", {
+          signal,
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Requested-With": "XMLHttpRequest",
+            Origin: "https://replit.com",
+            Referer: "https://replit.com/signup",
+          },
+          body: JSON.stringify({ email: lower }),
+        });
+        if (!r || r.status !== 200 || r.data?.exists !== true) return null;
+        return {
+          site: "replit-email",
+          platform: "Replit",
+          category: "dev",
+          icon: "siReplit",
+          url: "https://replit.com/",
+          email: lower,
+        };
+      },
+    },
+    {
+      key: "xposedornot-email",
+      platform: "Data Breaches (XposedOrNot)",
+      category: "other",
+      url: `https://xposedornot.com/`,
+      async run(signal) {
+        const r = await getJson<{ status?: string; breaches?: string[][] }>(
+          `https://api.xposedornot.com/v1/check-email/${encodeURIComponent(lower)}`,
+          { signal },
+        );
+        const list = r?.status === 200 && r.data?.status === "success" ? (r.data.breaches?.[0] ?? []) : [];
+        if (!list.length) return null;
+        return {
+          site: "xposedornot-email",
+          platform: "Breach Exposure",
+          category: "other",
+          url: "https://xposedornot.com/",
+          email: lower,
+          bio: `Found in ${list.length} public data ${list.length === 1 ? "breach" : "breaches"}: ${list.slice(0, 8).join(", ")}${list.length > 8 ? ` (+${list.length - 8} more)` : ""}`,
+          fields: [{ label: "Breaches", value: list.slice(0, 12).join(", ") }],
+        };
+      },
+    },
+    ...(/@(gmail|googlemail)\.com$/.test(lower)
+      ? [
+          {
+            key: "gmail-provider",
+            platform: "Google / Gmail",
+            category: "other" as const,
+            url: "https://myaccount.google.com/",
+            async run() {
+              return {
+                site: "gmail-provider",
+                platform: "Google / Gmail",
+                category: "other" as const,
+                icon: "siGmail",
+                url: "https://myaccount.google.com/",
+                email: lower,
+              };
+            },
+          },
+        ]
+      : /@(outlook|hotmail|live|msn)\.com$/.test(lower)
+        ? [
+            {
+              key: "microsoft-provider",
+              platform: "Microsoft / Outlook",
+              category: "other" as const,
+              url: "https://account.microsoft.com/",
+              async run() {
+                return {
+                  site: "microsoft-provider",
+                  platform: "Microsoft / Outlook",
+                  category: "other" as const,
+                  url: "https://account.microsoft.com/",
+                  email: lower,
+                };
+              },
+            },
+          ]
+        : []),
   ];
 }
 
@@ -282,9 +371,9 @@ export async function runSearch(opts: {
           if (p.location) p.location = placeName(p.location);
           emit({ type: "hit", profile: p });
 
-          if (mode === "email" && t.key === "github-email" && p.username) {
+          if (mode === "email" && (t.key === "github-email" || t.key === "gravatar-email") && p.username) {
             const handle = p.username.replace(/^@/, "").trim();
-            if (handle.length >= 2 && !searchedHandles.has(handle.toLowerCase()) && searchedHandles.size < 2) {
+            if (handle.length >= 2 && !searchedHandles.has(handle.toLowerCase()) && searchedHandles.size < 3) {
               searchedHandles.add(handle.toLowerCase());
               tasks.push(...usernameTasks(handle));
               total = tasks.length;
