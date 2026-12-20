@@ -15,7 +15,7 @@ export default function Backdrop() {
       ) : (
         <>
           <MatrixRain className="opacity-80" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.62)_0%,rgba(0,0,0,0.3)_75%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.78)_0%,rgba(0,0,0,0.55)_55%,rgba(0,0,0,0.3)_100%)]" />
         </>
       )}
     </div>
