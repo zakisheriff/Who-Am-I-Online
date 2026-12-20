@@ -73,8 +73,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      data-skin="matrix"
-      data-theme="dark"
+      data-skin="battleworld"
+      data-theme="light"
       suppressHydrationWarning
       className={`${jetbrains.variable} ${vt.variable} ${anton.variable} ${oswald.variable} h-full`}
     >

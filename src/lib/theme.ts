@@ -5,15 +5,15 @@ import { THEME_KEY as KEY } from "./theme-boot";
 
 export type Theme = "matrix" | "battleworld";
 export const THEMES: { id: Theme; label: string }[] = [
-  { id: "matrix", label: "Matrix" },
   { id: "battleworld", label: "Battleworld" },
+  { id: "matrix", label: "Matrix" },
 ];
 
 const listeners = new Set<() => void>();
 
 function read(): Theme {
   const t = document.documentElement.dataset.skin;
-  return t === "battleworld" ? "battleworld" : "matrix";
+  return t === "matrix" ? "matrix" : "battleworld";
 }
 
 export function setTheme(t: Theme) {
@@ -32,7 +32,7 @@ export function useTheme(): Theme {
       return () => listeners.delete(cb);
     },
     read,
-    () => "matrix",
+    () => "battleworld",
   );
 }
 
