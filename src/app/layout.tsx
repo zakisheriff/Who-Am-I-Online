@@ -120,6 +120,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               "@type": "Organization",
               name: SITE.author,
               url: SITE.url,
+              logo: SITE.logo,
               sameAs: [SITE.repo],
             },
           ]}

@@ -6,6 +6,7 @@ export const SITE = {
   description:
     "Search a username or email across 2,800+ sites and see every public profile tied to it: social, dating, gaming, adult, forums, tech and work. Free, no sign up, nothing stored.",
   author: "The Atom",
+  logo: "https://whoamionline.theatom.lk/brand/logo.png",
   repo: "https://github.com/zakisheriff/Who-Am-I-Online",
   keywords: [
     "digital footprint",
