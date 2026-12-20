@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bebas_Neue, JetBrains_Mono, VT323 } from "next/font/google";
 import Backdrop from "@/components/Backdrop";
 import { themeBootScript } from "@/lib/theme-boot";
+import "@zakisheriff/liquid-glass/styles.css";
 import "./globals.css";
 
 const jetbrains = JetBrains_Mono({
