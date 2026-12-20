@@ -1,0 +1,64 @@
+"use client";
+
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useSearch } from "@/hooks/useSearch";
+import { summarize } from "@/lib/summary";
+import type { Mode } from "@/lib/types";
+import ProgressLine from "./ProgressLine";
+import Results from "./Results";
+import SearchPanel from "./SearchPanel";
+
+export default function Home({ platforms }: { platforms: number }) {
+  const params = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const { state, start, stop } = useSearch();
+  const urlQuery = params.get("u") ?? params.get("e") ?? "";
+  const urlMode: Mode = params.get("e") ? "email" : "username";
+  const booted = useRef(false);
+
+  const search = useCallback(
+    (q: string, m: Mode) => {
+      const key = m === "email" ? "e" : "u";
+      router.replace(`${pathname}?${key}=${encodeURIComponent(q)}`, { scroll: false });
+      start(q, m);
+    },
+    [pathname, router, start],
+  );
+
+  useEffect(() => {
+    if (booted.current || !urlQuery) return;
+    booted.current = true;
+    start(urlQuery, urlMode);
+  }, [urlQuery, urlMode, start]);
+
+  useEffect(() => stop, [stop]);
+
+  const summary = useMemo(() => summarize(state.profiles), [state.profiles]);
+  const active = state.status !== "idle";
+
+  return (
+    <main className="relative z-10 flex flex-1 flex-col">
+      <section className={`mx-auto w-full max-w-6xl px-5 text-center transition-[padding] duration-500 ${active ? "pt-6" : "pt-[14vh]"}`}>
+        <h1
+          className={`text-glow font-display leading-[0.9] tracking-[var(--display-tracking)] text-accent transition-all duration-500 ${
+            active ? "text-4xl sm:text-5xl" : "text-6xl sm:text-8xl"
+          }`}
+        >
+          Who are you online?
+        </h1>
+        {!active && (
+          <p className="mt-4 text-sm text-ink-dim">
+            {platforms.toLocaleString("en-US")} platforms. One search. Free.
+          </p>
+        )}
+        <div className="mt-8">
+          <SearchPanel running={state.status === "running"} initialQuery={urlQuery} initialMode={urlMode} onSearch={search} onStop={stop} />
+        </div>
+        <ProgressLine state={state} earliest={summary.earliest} latest={summary.latest} />
+      </section>
+      <Results state={state} summary={summary} />
+    </main>
+  );
+}
