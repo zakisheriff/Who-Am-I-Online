@@ -2,7 +2,10 @@ import type { Extractor } from "../checks";
 import { get, markBlocked } from "../http";
 import { decode, parseMeta } from "../meta";
 
-const FB_UA = "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)";
+const UAS = [
+  "Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)",
+  "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
+];
 
 function parseCount(raw: string | undefined): number | undefined {
   if (!raw) return undefined;
@@ -22,10 +25,13 @@ export const instagram: Extractor = {
   pattern: /^[a-z0-9._]{1,30}$/i,
   async run(u, { signal }) {
     const url = `https://www.instagram.com/${encodeURIComponent(u)}/`;
-    const r = await get(url, { signal, headers: { "User-Agent": FB_UA }, timeout: 9000 });
+    let r = await get(url, { signal, headers: { "User-Agent": UAS[0] }, timeout: 9000 });
+    let m = r && r.status === 200 ? parseMeta(r.text) : {};
+    if (!m.title || m.title.toLowerCase() === "instagram" || /login/i.test(m.title)) {
+      r = await get(url, { signal, headers: { "User-Agent": UAS[1] }, timeout: 9000 });
+      m = r && r.status === 200 ? parseMeta(r.text) : {};
+    }
     if (!r || r.status !== 200) return null;
-
-    const m = parseMeta(r.text);
     const title = m.title ?? "";
     if (!title || title.toLowerCase() === "instagram" || /login/i.test(title) || r.url.includes("/accounts/login")) {
       markBlocked();
