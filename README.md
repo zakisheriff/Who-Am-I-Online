@@ -1,7 +1,7 @@
 # <div align="center">Who Am I Online</div>
 
 <div align="center">
-<strong>100% Free Digital Footprint Search — Find Every Public Profile Tied to a Username or Email</strong>
+<strong>100% Free Digital Footprint Search - Find Every Public Profile Tied to a Username or Email</strong>
 </div>
 
 <br />
@@ -29,7 +29,7 @@
 
 Who Am I Online's mission is to be:
 
-- **A completely free digital footprint tool** — no paywalls, no accounts, no subscriptions
+- **A completely free digital footprint tool** - no paywalls, no accounts, no subscriptions
 - **A real-time streaming profile scanner** for checking usernames and emails across public platforms
 - **A clean, fast web application** with a retro Matrix / CRT terminal interface
 
@@ -38,7 +38,7 @@ Who Am I Online's mission is to be:
 ## ✨ Why Who Am I Online?
 
 Your online presence is scattered across dozens of social networks, developer hubs, gaming platforms, and communities.  
-Who Am I Online brings that visibility together in one place — **100% free and open source**.
+Who Am I Online brings that visibility together in one place - **100% free and open source**.
 
 ---
 
@@ -140,15 +140,15 @@ npm run start
 
 ### Implemented Foundation
 
-✅ **Matrix / CRT UI System** — Custom CSS variables, scanlines, glow effects, and print styles  
-✅ **Digital Rain Canvas** — Smooth `requestAnimationFrame` rain with reduced-motion & visibility handling  
-✅ **Profile & Stream Types** — Strongly typed `Profile`, `Mode`, `Category`, and `StreamEvent` models  
-✅ **HTTP & Meta Parsers** — Timeout/abort-safe fetcher and Open Graph / HTML entity parser  
+✅ **Matrix / CRT UI System** - Custom CSS variables, scanlines, glow effects, and print styles  
+✅ **Digital Rain Canvas** - Smooth `requestAnimationFrame` rain with reduced-motion & visibility handling  
+✅ **Profile & Stream Types** - Strongly typed `Profile`, `Mode`, `Category`, and `StreamEvent` models  
+✅ **HTTP & Meta Parsers** - Timeout/abort-safe fetcher and Open Graph / HTML entity parser  
 
 ### In Progress
 
-🚧 **Platform Checkers & Streaming API** — Server-side username and email lookup endpoints  
-🚧 **Search & Results UI** — Interactive terminal search bar, live progress, and profile cards  
+🚧 **Platform Checkers & Streaming API** - Server-side username and email lookup endpoints  
+🚧 **Search & Results UI** - Interactive terminal search bar, live progress, and profile cards  
 
 ---
 
@@ -162,7 +162,7 @@ npm run start
 ### Styling & Assets
 - **Tailwind CSS v4** (`@tailwindcss/turbopack`)
 - **Google Fonts** (`JetBrains Mono`, `VT323`)
-- **simple-icons** — Brand & platform vector glyphs
+- **simple-icons** - Brand & platform vector glyphs
 
 ---
 
@@ -174,7 +174,7 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 ## 📄 License
 
-MIT License — 100% Free and Open Source
+MIT License - 100% Free and Open Source
 
 ---
 
