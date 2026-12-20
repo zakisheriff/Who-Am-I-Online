@@ -19,25 +19,24 @@ function makeVeins(w: number, h: number, rand: () => number): Vein[] {
     let a = angle;
     const step = 9;
     for (let i = 0; i < len; i++) {
-      a += (rand() - 0.5) * 0.55;
+      a += rand() < 0.22 ? (rand() - 0.5) * 1.3 : (rand() - 0.5) * 0.1;
       x += Math.cos(a) * step;
       y += Math.sin(a) * step;
       pts.push([x, y]);
-      if (depth < 2 && rand() < 0.035) spawn(x, y, a + (rand() - 0.5) * 1.6, len * 0.45, width * 0.55, gold, depth + 1);
+      if (depth < 1 && rand() < 0.02) spawn(x, y, a + (rand() - 0.5) * 1.6, len * 0.45, width * 0.55, gold, depth + 1);
       if (x < -40 || y < -40 || x > w + 40 || y > h + 40) break;
     }
     veins.push({ pts, width, gold });
   };
 
   const corners: [number, number, number][] = [
-    [w * 0.02, h * 0.15, 0.6],
-    [w * 0.98, h * 0.08, 2.3],
-    [w * 0.85, h * 1.02, -2.1],
-    [w * 0.04, h * 0.9, -0.5],
-    [w * 0.55, -10, 1.7],
+    [-10, h * 0.22, 0.35],
+    [w + 10, h * 0.12, 2.6],
+    [w * 0.92, h + 10, -2.0],
+    [w * 0.06, h + 10, -1.1],
   ];
-  corners.forEach(([x, y, a]) => spawn(x, y, a, 70 + rand() * 50, 2.2 + rand() * 1.6, true, 0));
-  for (let i = 0; i < 9; i++) spawn(rand() * w, rand() * h, rand() * Math.PI * 2, 40 + rand() * 60, 0.8, false, 1);
+  corners.forEach(([x, y, a]) => spawn(x, y, a, 26 + rand() * 22, 1.4 + rand() * 1.2, true, 0));
+  for (let i = 0; i < 6; i++) spawn(rand() * w, rand() * h, rand() * Math.PI * 2, 20 + rand() * 30, 0.6, false, 1);
   return veins;
 }
 
@@ -95,7 +94,7 @@ export default function MarbleBackdrop({ className = "" }: { className?: string 
         ctx.strokeStyle = g;
         ctx.lineWidth = v.width;
       } else {
-        ctx.strokeStyle = "rgba(150,140,125,0.28)";
+        ctx.strokeStyle = "rgba(150,140,125,0.18)";
         ctx.lineWidth = v.width;
       }
       ctx.stroke();
