@@ -54,7 +54,7 @@ export default function Home({ platforms }: { platforms: number }) {
         </h1>
         {!active && (
           <p className="mt-4 text-sm text-ink-dim">
-            {platforms.toLocaleString("en-US")} platforms. One search. Free.
+            {platforms.toLocaleString("en-US")} platforms
           </p>
         )}
         <div className="mt-8">
