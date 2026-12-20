@@ -6,23 +6,24 @@ import { siGithub } from "simple-icons";
 import { SITE } from "@/lib/site";
 import Icon, { Glyph } from "./Icon";
 
-/** Home shows Blog; every other page shows Search, which leads home. */
+/** Away from home, a Search button leads back. Home needs none (Blog is in the footer). */
 export function PageLink() {
   const home = usePathname() === "/";
   const router = useRouter();
-  const to = home ? "/blog" : "/";
+  const to = "/";
+  if (home) return null;
   return (
     <GlassButton
       size="sm"
       href={to}
-      icon={home ? undefined : <Icon name="search" size={15} />}
+      icon={<Icon name="search" size={15} />}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return;
         e.preventDefault();
         router.push(to);
       }}
     >
-      {home ? "Blog" : "Search"}
+      Search
     </GlassButton>
   );
 }
