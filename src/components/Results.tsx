@@ -111,7 +111,7 @@ export default function Results({ state, summary }: { state: SearchState; summar
           ))}
         </div>
       )}
-      <BrokerExposure profiles={state.profiles} />
+      <BrokerExposure profiles={state.profiles} mode={state.mode} />
       <Coverage state={state} />
     </section>
   );

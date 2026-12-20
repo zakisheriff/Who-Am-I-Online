@@ -1,4 +1,4 @@
-import { EMAIL_RE, USERNAME_RE, runSearch } from "@/lib/engine";
+import { EMAIL_RE, PHONE_RE, USERNAME_RE, phoneDigits, runSearch } from "@/lib/engine";
 import type { Mode, StreamEvent } from "@/lib/types";
 
 export const maxDuration = 300;
@@ -10,10 +10,22 @@ export async function POST(req: Request) {
   } catch {
     return Response.json({ error: "Invalid JSON" }, { status: 400 });
   }
-  const mode: Mode = body.mode === "email" ? "email" : "username";
+  const mode: Mode = body.mode === "email" ? "email" : body.mode === "phone" ? "phone" : "username";
   const query = typeof body.query === "string" ? body.query.trim().replace(/^@/, "") : "";
-  if (mode === "email" ? !EMAIL_RE.test(query) : !USERNAME_RE.test(query)) {
-    return Response.json({ error: mode === "email" ? "Enter a valid email address" : "Enter a valid username" }, { status: 400 });
+  const valid =
+    mode === "email"
+      ? EMAIL_RE.test(query)
+      : mode === "phone"
+        ? PHONE_RE.test(query) && phoneDigits(query).length >= 7 && phoneDigits(query).length <= 15
+        : USERNAME_RE.test(query);
+  if (!valid) {
+    const message =
+      mode === "email"
+        ? "Enter a valid email address"
+        : mode === "phone"
+          ? "Enter a valid phone number (e.g. +14155550123)"
+          : "Enter a valid username";
+    return Response.json({ error: message }, { status: 400 });
   }
 
   const ctrl = new AbortController();

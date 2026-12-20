@@ -1,177 +1,167 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { BROKERS, WORK_HINT } from "@/lib/brokers";
-import type { Profile } from "@/lib/types";
+import type { Mode, Profile } from "@/lib/types";
 import Icon from "./Icon";
 
-type FoundPhone = {
+type LeakedPhone = {
   number: string;
-  region?: string;
-  lineType?: string;
+  sources: { platform: string; url: string }[];
 };
 
-type LookupState =
-  | { status: "idle" }
-  | { status: "loading" }
-  | { status: "done"; phones: FoundPhone[] }
-  | { status: "unconfigured"; message: string }
-  | { status: "error"; message: string };
+// Matches international (+1 415-555-0123) or formatted phone numbers (415-555-0123 / (415) 555-0123)
+// while avoiding dates like 2024-01-15.
+const PHONE_MATCH_RE = /(?:tel:)?(\+\d{1,3}[\s.-]?\(?\d{1,4}\)?(?:[\s.-]?\d{2,5}){2,4}|\(\d{3}\)[\s.-]?\d{3}[\s.-]?\d{4})/g;
 
-const LINKEDIN_IN_RE = /linkedin\.com\/in\/[^/?#\s]+/i;
+function extractLeakedPhones(profiles: Profile[]): LeakedPhone[] {
+  const byDigits = new Map<string, LeakedPhone>();
 
-/**
- * Checks whether a LinkedIn profile was found, lets the user run a live FullEnrich
- * phone lookup (when FULLENRICH_API_KEY is configured) to confirm if any exposed
- * number is theirs, and links to each broker's removal page.
- */
-export default function BrokerExposure({ profiles }: { profiles: Profile[] }) {
-  const linked = profiles.filter((p) => p.category === "professional" || WORK_HINT.test(p.url) || p.fields?.some((f) => WORK_HINT.test(f.href ?? "")));
-  const linkedinUrl =
-    profiles.find((p) => LINKEDIN_IN_RE.test(p.url))?.url ??
-    profiles.flatMap((p) => p.fields ?? []).find((f) => LINKEDIN_IN_RE.test(f.href ?? ""))?.href;
+  for (const p of profiles) {
+    const texts = [
+      p.bio,
+      p.location,
+      p.website,
+      ...(p.fields ?? []).flatMap((f) => [f.value, f.href]),
+    ].filter((v): v is string => Boolean(v));
 
-  const [lookup, setLookup] = useState<LookupState>({ status: "idle" });
-  const [confirm, setConfirm] = useState<Record<string, "mine" | "not-mine">>({});
-
-  if (!linked.length) return null;
-  const names = [...new Set(linked.map((p) => p.platform))].slice(0, 4).join(", ");
-
-  async function checkFullEnrich() {
-    if (!linkedinUrl) return;
-    setLookup({ status: "loading" });
-    try {
-      const res = await fetch("/api/enrich-phone", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ linkedinUrl }),
-      });
-      const data = (await res.json()) as { configured?: boolean; phones?: FoundPhone[]; error?: string };
-      if (res.status === 503 || data.configured === false) {
-        setLookup({ status: "unconfigured", message: data.error ?? "FullEnrich API key is not configured on the server." });
-        return;
+    for (const text of texts) {
+      for (const m of text.matchAll(PHONE_MATCH_RE)) {
+        const raw = m[1].trim();
+        const digits = raw.replace(/\D/g, "");
+        if (digits.length < 7 || digits.length > 15) continue;
+        const entry = byDigits.get(digits);
+        if (entry) {
+          if (!entry.sources.some((s) => s.url === p.url)) {
+            entry.sources.push({ platform: p.platform, url: p.url });
+          }
+        } else {
+          byDigits.set(digits, {
+            number: raw,
+            sources: [{ platform: p.platform, url: p.url }],
+          });
+        }
       }
-      if (!res.ok) {
-        setLookup({ status: "error", message: data.error ?? "Lookup failed." });
-        return;
-      }
-      setLookup({ status: "done", phones: data.phones ?? [] });
-    } catch {
-      setLookup({ status: "error", message: "Could not reach the lookup endpoint." });
     }
   }
+
+  return [...byDigits.values()];
+}
+
+/**
+ * Shows any phone numbers actually leaked in discovered public profiles so the
+ * user can confirm whether they are theirs, or states clearly if none were leaked,
+ * and links to contact-broker removal pages.
+ */
+export default function BrokerExposure({ profiles, mode }: { profiles: Profile[]; mode?: Mode }) {
+  const linked = profiles.filter((p) => p.category === "professional" || WORK_HINT.test(p.url) || p.fields?.some((f) => WORK_HINT.test(f.href ?? "")));
+  const leaked = useMemo(() => extractLeakedPhones(profiles), [profiles]);
+  const [confirm, setConfirm] = useState<Record<string, "mine" | "not-mine">>({});
+
+  if (!linked.length && !leaked.length && mode !== "phone") return null;
 
   return (
     <section className="panel mt-6 rounded-xl p-5" aria-label="Phone number exposure">
       <h2 className="flex items-center gap-2 font-display text-xl tracking-[var(--display-tracking)] text-accent">
         <Icon name="shield" size={18} />
-        Contact-broker exposure
+        {leaked.length ? "Phone number found in public profiles" : "No phone number leaked"}
       </h2>
-      <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-dim">
-        Contact-data services match work profiles like <b className="text-ink">{names}</b> to personal phone numbers and emails, then sell them to anyone with
-        an account.
-      </p>
 
-      {linkedinUrl && (
-        <div className="mt-4 rounded-lg border border-line p-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="text-xs text-ink-dim">
-              LinkedIn found: <span className="font-mono text-ink">{linkedinUrl}</span>
-            </div>
-            <button
-              type="button"
-              onClick={checkFullEnrich}
-              disabled={lookup.status === "loading"}
-              className="rounded-lg border border-line-strong px-3 py-1.5 text-xs font-medium text-accent transition-colors hover:bg-accent/10 disabled:opacity-50"
-            >
-              {lookup.status === "loading" ? "Checking FullEnrich..." : "Check phone number via FullEnrich"}
-            </button>
-          </div>
-
-          {lookup.status === "done" && lookup.phones.length === 0 && (
-            <p className="mt-3 text-xs text-ink-dim">No phone number was returned by FullEnrich for this LinkedIn profile.</p>
-          )}
-
-          {lookup.status === "done" && lookup.phones.length > 0 && (
-            <ul className="mt-3 space-y-2">
-              {lookup.phones.map((ph) => {
-                const state = confirm[ph.number];
-                return (
-                  <li key={ph.number} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line px-3 py-2 text-sm">
-                    <div>
-                      <span className="font-mono font-semibold text-ink">{ph.number}</span>
-                      {(ph.lineType || ph.region) && (
-                        <span className="ml-2 text-xs text-ink-mute">
-                          {[ph.lineType, ph.region].filter(Boolean).join(" · ")}
+      {leaked.length ? (
+        <>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-dim">
+            We found the following phone {leaked.length === 1 ? "number" : "numbers"} exposed in your public profile data. Confirm if{" "}
+            {leaked.length === 1 ? "it belongs" : "they belong"} to you:
+          </p>
+          <ul className="mt-3 space-y-2">
+            {leaked.map((item) => {
+              const state = confirm[item.number];
+              return (
+                <li key={item.number} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line px-3 py-2.5 text-sm">
+                  <div className="min-w-0">
+                    <span className="font-mono font-semibold text-ink">{item.number}</span>
+                    <span className="ml-2 text-xs text-ink-mute">
+                      found on{" "}
+                      {item.sources.map((s, idx) => (
+                        <span key={s.url}>
+                          {idx > 0 && ", "}
+                          <a href={s.url} target="_blank" rel="noreferrer noopener" className="underline decoration-dotted hover:text-accent">
+                            {s.platform}
+                          </a>
                         </span>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2 text-xs">
-                      <span className="text-ink-dim">Is this yours?</span>
-                      <button
-                        type="button"
-                        onClick={() => setConfirm((c) => ({ ...c, [ph.number]: "mine" }))}
-                        className={`rounded border px-2 py-1 transition-colors ${
-                          state === "mine" ? "border-danger text-danger" : "border-line text-ink-dim hover:border-line-strong hover:text-ink"
-                        }`}
-                      >
-                        Yes, mine
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirm((c) => ({ ...c, [ph.number]: "not-mine" }))}
-                        className={`rounded border px-2 py-1 transition-colors ${
-                          state === "not-mine" ? "border-accent text-accent" : "border-line text-ink-dim hover:border-line-strong hover:text-ink"
-                        }`}
-                      >
-                        Not mine
-                      </button>
-                    </div>
-                    {state === "mine" && (
-                      <p className="w-full text-xs text-danger">
-                        Confirmed exposed. Use the removal forms below to request deletion from these brokers.
-                      </p>
-                    )}
-                    {state === "not-mine" && (
-                      <p className="w-full text-xs text-ink-mute">
-                        Marked as not your number (this may belong to someone else with a similar profile).
-                      </p>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
+                      ))}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs">
+                    <span className="text-ink-dim">Is this yours?</span>
+                    <button
+                      type="button"
+                      onClick={() => setConfirm((c) => ({ ...c, [item.number]: "mine" }))}
+                      className={`rounded border px-2 py-1 transition-colors ${
+                        state === "mine" ? "border-danger text-danger" : "border-line text-ink-dim hover:border-line-strong hover:text-ink"
+                      }`}
+                    >
+                      Yes, mine
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirm((c) => ({ ...c, [item.number]: "not-mine" }))}
+                      className={`rounded border px-2 py-1 transition-colors ${
+                        state === "not-mine" ? "border-accent text-accent" : "border-line text-ink-dim hover:border-line-strong hover:text-ink"
+                      }`}
+                    >
+                      Not mine
+                    </button>
+                  </div>
+                  {state === "mine" && (
+                    <p className="w-full text-xs text-danger">
+                      Confirmed exposed. Remove it from the profile above and submit opt-out requests to the data brokers below.
+                    </p>
+                  )}
+                  {state === "not-mine" && (
+                    <p className="w-full text-xs text-ink-mute">
+                      Marked as not your number.
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      ) : (
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-dim">
+          No phone number has been leaked on the public profiles we found.{" "}
+          {linked.length > 0 && (
+            <>
+              If you want to opt out of private contact-data brokers that match work profiles, you can request removal below.
+            </>
           )}
-
-          {lookup.status === "unconfigured" && (
-            <p className="mt-3 text-xs text-ink-mute">
-              Live FullEnrich lookup requires a <code className="text-ink">FULLENRICH_API_KEY</code> on the server. You can still use the opt-out links below to check or remove your data.
-            </p>
-          )}
-
-          {lookup.status === "error" && <p className="mt-3 text-xs text-danger">{lookup.message}</p>}
-        </div>
+        </p>
       )}
 
-      <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        {BROKERS.map((b) => (
-          <li key={b.name}>
-            <a
-              href={b.url}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="flex items-center justify-between gap-2 rounded-lg border border-line px-3 py-2 text-sm text-ink transition-colors hover:border-line-strong hover:text-accent"
-            >
-              <span>{b.name}</span>
-              <span className="text-[11px] text-ink-mute">{b.form ? "Removal form" : "Privacy request"}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-      <Link href="/blog/remove-phone-number-from-data-brokers" className="mt-3 inline-block text-xs text-ink-mute hover:text-accent">
-        How to remove your number from these services
-      </Link>
+      {(linked.length > 0 || leaked.length > 0 || mode === "phone") && (
+        <>
+          <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {BROKERS.map((b) => (
+              <li key={b.name}>
+                <a
+                  href={b.url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-line px-3 py-2 text-sm text-ink transition-colors hover:border-line-strong hover:text-accent"
+                >
+                  <span>{b.name}</span>
+                  <span className="text-[11px] text-ink-mute">{b.form ? "Removal form" : "Privacy request"}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <Link href="/blog/remove-phone-number-from-data-brokers" className="mt-3 inline-block text-xs text-ink-mute hover:text-accent">
+            How to remove your number from these services
+          </Link>
+        </>
+      )}
     </section>
   );
 }

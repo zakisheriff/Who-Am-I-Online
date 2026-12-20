@@ -6,12 +6,14 @@ import { GlassButton, GlassInput, GlassSegmented } from "@zakisheriff/liquid-gla
 import { useTheme } from "@/lib/theme";
 import Icon from "./Icon";
 
-const MODES: { id: Mode; label: string; icon: "at" | "mail"; placeholder: string }[] = [
+const MODES: { id: Mode; label: string; icon: "at" | "mail" | "phone"; placeholder: string }[] = [
   { id: "username", label: "Username", icon: "at", placeholder: "username" },
   { id: "email", label: "Email", icon: "mail", placeholder: "name@example.com" },
+  { id: "phone", label: "Phone", icon: "phone", placeholder: "Enter a number like +14155550123" },
 ];
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const PHONE = /^\+?[\d\s().-]{7,20}$/;
 
 export default function SearchPanel({
   running,
@@ -51,10 +53,14 @@ export default function SearchPanel({
     e.preventDefault();
     if (running) return onStop();
     const v = q.trim().replace(/^@/, "");
-    if (!v) return setErr(mode === "email" ? "Enter an email" : "Enter a username");
+    if (!v) return setErr(mode === "email" ? "Enter an email" : mode === "phone" ? "Enter a phone number" : "Enter a username");
+    const digits = v.replace(/\D/g, "");
+    const looksPhone = PHONE.test(v) && digits.length >= 7 && digits.length <= 15 && (v.startsWith("+") || mode === "phone");
     // Detect what was typed, so the active tab never blocks a search.
-    const kind: Mode = EMAIL.test(v) ? "email" : v.includes("@") ? mode : "username";
+    const kind: Mode = EMAIL.test(v) ? "email" : looksPhone ? "phone" : v.includes("@") ? mode : mode === "phone" ? "phone" : "username";
     if (kind === "email" && !EMAIL.test(v)) return setErr("That email doesn't look right");
+    if (kind === "phone" && (!PHONE.test(v) || digits.length < 7 || digits.length > 15))
+      return setErr("Enter a valid phone number like +14155550123");
     if (kind === "username" && v.length > 40) return setErr("Usernames are 40 characters max");
     setErr("");
     if (kind !== mode) setMode(kind);
@@ -92,7 +98,7 @@ export default function SearchPanel({
               if (err) setErr("");
             }}
             onClear={() => setQ("")}
-            inputMode={mode === "email" ? "email" : "text"}
+            inputMode={mode === "email" ? "email" : mode === "phone" ? "tel" : "text"}
             autoComplete="off"
             autoCapitalize="off"
             autoCorrect="off"

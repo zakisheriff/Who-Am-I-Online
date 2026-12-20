@@ -15,13 +15,13 @@ export default function Home({ platforms }: { platforms: number }) {
   const router = useRouter();
   const pathname = usePathname();
   const { state, start, stop } = useSearch();
-  const urlQuery = params.get("u") ?? params.get("e") ?? "";
-  const urlMode: Mode = params.get("e") ? "email" : "username";
+  const urlQuery = params.get("u") ?? params.get("e") ?? params.get("p") ?? "";
+  const urlMode: Mode = params.get("e") ? "email" : params.get("p") ? "phone" : "username";
   const booted = useRef(false);
 
   const search = useCallback(
     (q: string, m: Mode) => {
-      const key = m === "email" ? "e" : "u";
+      const key = m === "email" ? "e" : m === "phone" ? "p" : "u";
       router.replace(`${pathname}?${key}=${encodeURIComponent(q)}`, { scroll: false });
       start(q, m);
     },

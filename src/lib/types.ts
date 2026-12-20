@@ -1,4 +1,4 @@
-export type Mode = "username" | "email";
+export type Mode = "username" | "email" | "phone";
 
 export type Category =
   | "social"

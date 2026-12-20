@@ -3,8 +3,9 @@ import { CATALOG, checkCatalog, hostOf } from "./catalog";
 import { EXTRACTORS } from "./extractors";
 import { github } from "./extractors/github";
 import { gravatarProfile, type GravatarEntry } from "./extractors/gravatar";
-import { checkTrace, getJson } from "./http";
+import { checkTrace, get, getJson } from "./http";
 import { glyphFor } from "./icons";
+import { parseMeta } from "./meta";
 import { placeName } from "./place";
 import { probe } from "./probe";
 import { SITES } from "./sites";
@@ -46,6 +47,11 @@ export function platformList(): PlatformInfo[] {
 
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const USERNAME_RE = /^[\p{L}\p{N}._\- ]{1,40}$/u;
+export const PHONE_RE = /^\+?[\d\s().-]{7,20}$/;
+
+export function phoneDigits(raw: string) {
+  return raw.replace(/\D/g, "");
+}
 
 function usernameTasks(u: string): Task[] {
   const ghost = ghostName();
@@ -98,6 +104,40 @@ function emailTasks(email: string): Task[] {
   ];
 }
 
+function phoneTasks(raw: string): Task[] {
+  const digits = phoneDigits(raw);
+  if (digits.length < 7 || digits.length > 15) return [];
+  const e164 = `+${digits}`;
+  return [
+    {
+      key: "telegram-phone",
+      platform: "Telegram (phone)",
+      category: "social",
+      icon: "siTelegram",
+      url: `https://t.me/${e164}`,
+      async run(signal) {
+        const url = `https://t.me/${e164}`;
+        const r = await get(url, { signal, timeout: 8000 });
+        if (!r || r.status !== 200 || !r.text.includes("tgme_page_title")) return null;
+        const m = parseMeta(r.text);
+        const title = m.title?.replace(/^Telegram:\s*/i, "").trim();
+        if (!title || /^contact\s+@/i.test(title) || title.toLowerCase() === "telegram") return null;
+        return {
+          site: "telegram-phone",
+          platform: "Telegram",
+          category: "social",
+          icon: "siTelegram",
+          url,
+          name: title,
+          bio: m.description,
+          avatar: m.image,
+          fields: [{ label: "Phone", value: e164 }],
+        };
+      },
+    } as Task & { icon?: string },
+  ];
+}
+
 export function localPart(email: string) {
   return email.split("@")[0].split("+")[0].replace(/[^\p{L}\p{N}._-]/gu, "");
 }
@@ -116,6 +156,8 @@ export async function runSearch(opts: {
   if (mode === "email") {
     const u = localPart(q);
     tasks = [...emailTasks(q), ...(u.length >= 2 ? usernameTasks(u) : [])];
+  } else if (mode === "phone") {
+    tasks = phoneTasks(q);
   } else {
     tasks = usernameTasks(q.replace(/^@/, ""));
   }
