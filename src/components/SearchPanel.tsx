@@ -52,10 +52,13 @@ export default function SearchPanel({
     if (running) return onStop();
     const v = q.trim().replace(/^@/, "");
     if (!v) return setErr(mode === "email" ? "Enter an email" : "Enter a username");
-    if (mode === "email" && !EMAIL.test(v)) return setErr("That email doesn't look right");
-    if (mode === "username" && v.length > 40) return setErr("Usernames are 40 characters max");
+    // Detect what was typed, so the active tab never blocks a search.
+    const kind: Mode = EMAIL.test(v) ? "email" : v.includes("@") ? mode : "username";
+    if (kind === "email" && !EMAIL.test(v)) return setErr("That email doesn't look right");
+    if (kind === "username" && v.length > 40) return setErr("Usernames are 40 characters max");
     setErr("");
-    onSearch(v, mode);
+    if (kind !== mode) setMode(kind);
+    onSearch(v, kind);
   };
 
   const current = MODES.find((m) => m.id === mode)!;
@@ -78,7 +81,7 @@ export default function SearchPanel({
       </div>
 
       <div className="flex items-stretch gap-2">
-        <div className={`min-w-0 flex-1 ${err ? "rounded-full ring-1 ring-danger" : ""}`}>
+        <div className="min-w-0 flex-1">
           <GlassInput
             ref={input}
             type="search"
