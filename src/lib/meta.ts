@@ -68,6 +68,8 @@ export function absolutize(src: string | undefined, base: string): string | unde
   }
 }
 
+const GENERIC_TITLE = /^(gifs?|home|profile|user( profile)?|page not found|not found|404|error|loading\.*|welcome|log ?in|sign ?in|sign ?up|untitled)$/i;
+
 export function cleanTitle(title: string | undefined, platform: string): string | undefined {
   if (!title) return undefined;
   let t = title;
@@ -77,6 +79,6 @@ export function cleanTitle(title: string | undefined, platform: string): string 
     if (i > 0 && t.slice(i + s.length).toLowerCase().includes(platform.toLowerCase().split(" ")[0])) t = t.slice(0, i);
   }
   t = t.replace(/\s*\(@[^)]+\)\s*$/, "").replace(/'s profile$/i, "").replace(/^profile of /i, "").trim();
-  if (!t || t.toLowerCase() === platform.toLowerCase()) return undefined;
+  if (!t || t.toLowerCase() === platform.toLowerCase() || GENERIC_TITLE.test(t)) return undefined;
   return t.length > 80 ? `${t.slice(0, 77)}…` : t;
 }
