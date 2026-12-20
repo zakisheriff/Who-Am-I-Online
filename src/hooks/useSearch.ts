@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import type { Mode, Profile, StreamEvent } from "@/lib/types";
+import type { Category, Mode, Profile, StreamEvent } from "@/lib/types";
+
+export type Miss = { platform: string; category: Category; url?: string; blocked: boolean };
 
 export type SearchState = {
   status: "idle" | "running" | "done" | "stopped" | "error";
@@ -10,11 +12,12 @@ export type SearchState = {
   total: number;
   checked: number;
   profiles: Profile[];
+  misses: Miss[];
   ms?: number;
   error?: string;
 };
 
-const initial: SearchState = { status: "idle", query: "", mode: "username", total: 0, checked: 0, profiles: [] };
+const initial: SearchState = { status: "idle", query: "", mode: "username", total: 0, checked: 0, profiles: [], misses: [] };
 
 export function useSearch() {
   const [state, setState] = useState<SearchState>(initial);
@@ -56,12 +59,15 @@ export function useSearch() {
     const dec = new TextDecoder();
     let buf = "";
     let pending: Profile[] = [];
+    let pendingMiss: Miss[] = [];
     let flushAt = 0;
 
     const apply = (events: StreamEvent[]) => {
       const add = pending;
+      const miss = pendingMiss;
       pending = [];
-      if (!events.length && !add.length) return;
+      pendingMiss = [];
+      if (!events.length && !add.length && !miss.length) return;
       setState((s) => {
         let next = s;
         for (const e of events) {
@@ -71,6 +77,7 @@ export function useSearch() {
           else if (e.type === "error") next = { ...next, status: "error", error: e.message };
         }
         if (add.length) next = { ...next, profiles: [...next.profiles, ...add] };
+        if (miss.length) next = { ...next, misses: [...next.misses, ...miss] };
         return next;
       });
     };
@@ -89,6 +96,7 @@ export function useSearch() {
           try {
             const e = JSON.parse(line) as StreamEvent;
             if (e.type === "hit") pending.push(e.profile);
+            else if (e.type === "miss") pendingMiss.push({ platform: e.platform, category: e.category, url: e.url, blocked: e.blocked });
             else batch.push(e);
           } catch {}
         }
