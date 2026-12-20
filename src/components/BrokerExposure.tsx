@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { BROKERS, WORK_HINT } from "@/lib/brokers";
 import type { Mode, Profile } from "@/lib/types";
-import Icon from "./Icon";
 
 type LeakedPhone = {
   number: string;
@@ -64,8 +63,11 @@ export default function BrokerExposure({ profiles, mode }: { profiles: Profile[]
   return (
     <section className="panel mt-6 rounded-xl p-5" aria-label="Phone number exposure">
       <h2 className="flex items-center gap-2 font-display text-xl tracking-[var(--display-tracking)] text-accent">
-        <Icon name="shield" size={18} />
-        {leaked.length ? "Phone number found in public profiles" : "No phone number leaked"}
+        {leaked.length
+          ? "Phone number found in public profiles"
+          : mode === "phone"
+            ? "Remove your number from contact-data services"
+            : "No phone number leaked"}
       </h2>
 
       {leaked.length ? (
@@ -131,8 +133,10 @@ export default function BrokerExposure({ profiles, mode }: { profiles: Profile[]
         </>
       ) : (
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-dim">
-          No phone number has been leaked on the public profiles we found.{" "}
-          {linked.length > 0 && (
+          {mode === "phone"
+            ? "We don't match phone numbers to people, so nobody can use this site to find out who owns a number. These services do, by pairing numbers with work profiles. Ask each one to delete yours."
+            : "No phone number has been leaked on the public profiles we found. "}
+          {linked.length > 0 && mode !== "phone" && (
             <>
               If you want to opt out of private contact-data brokers that match work profiles, you can request removal below.
             </>
