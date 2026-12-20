@@ -333,3 +333,9 @@ select {
 [data-skin="matrix"] .tilt:hover {
   box-shadow: 0 0 0 1px var(--line-strong), 0 0 28px rgba(0, 255, 65, 0.18);
 }
+
+[data-skin="battleworld"] svg.text-accent,
+[data-skin="battleworld"] .text-accent:has(svg) {
+  background: none;
+  color: var(--accent);
+}

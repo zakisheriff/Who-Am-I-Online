@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Mode } from "@/lib/types";
 import { GlassButton, GlassInput, GlassSegmented } from "@zakisheriff/liquid-glass";
+import { useTheme } from "@/lib/theme";
 import Icon from "./Icon";
 
 const MODES: { id: Mode; label: string; icon: "at" | "mail"; placeholder: string }[] = [
@@ -58,6 +59,7 @@ export default function SearchPanel({
   };
 
   const current = MODES.find((m) => m.id === mode)!;
+  const tint = useTheme() === "battleworld" ? "#b8862c" : "#00ff41";
 
   return (
     <form onSubmit={submit} className="mx-auto w-full max-w-xl" role="search">
@@ -96,7 +98,7 @@ export default function SearchPanel({
             aria-label={current.label}
             aria-invalid={!!err}
             readOnly={running}
-            tint="var(--accent)"
+            tint={tint}
             trailing={<kbd className="hidden rounded border border-line px-1.5 text-xs text-ink-mute sm:block">/</kbd>}
           />
         </div>
@@ -104,7 +106,7 @@ export default function SearchPanel({
           type="submit"
           size="lg"
           variant="filled"
-          tint={running ? undefined : "var(--accent)"}
+          tint={running ? undefined : tint}
           destructive={running}
           icon={<Icon name={running ? "stop" : "arrow"} size={15} />}
         >
