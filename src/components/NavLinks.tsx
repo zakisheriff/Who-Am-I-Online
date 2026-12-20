@@ -16,14 +16,16 @@ export function PageLink() {
     <GlassButton
       size="sm"
       href={to}
-      icon={<Icon name="search" size={15} />}
       onClick={(e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return;
         e.preventDefault();
         router.push(to);
       }}
     >
-      Search
+      <span className="inline-flex items-center gap-1.5">
+        Search
+        <Icon name="search" size={15} />
+      </span>
     </GlassButton>
   );
 }
