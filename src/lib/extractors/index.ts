@@ -21,12 +21,16 @@ import { pypi } from "./pypi";
 import { reddit } from "./reddit";
 import { roblox } from "./roblox";
 import { steam } from "./steam";
+import { tiktok } from "./tiktok";
 import { wikipedia } from "./wikipedia";
+import { x } from "./x";
 
 /** Rich API checks, keyed by the host their catalog duplicates live on. */
 export const EXTRACTORS: { x: Extractor; hosts: string[] }[] = [
   { x: github, hosts: ["github.com"] },
   { x: gitlab, hosts: ["gitlab.com"] },
+  { x: x, hosts: ["x.com", "twitter.com"] },
+  { x: tiktok, hosts: ["tiktok.com"] },
   { x: freelancer, hosts: ["freelancer.com"] },
   { x: pypi, hosts: ["pypi.org"] },
   { x: reddit, hosts: ["reddit.com", "old.reddit.com"] },
