@@ -6,16 +6,84 @@ import { CATEGORY_LABEL, compact, date, hostname } from "@/lib/format";
 import type { Profile } from "@/lib/types";
 import Icon, { Glyph } from "./Icon";
 
+const hostOf = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+};
+/** The site's own icon, for platforms the icon set doesn't cover. */
+const favicon = (url: string) => `https://icons.duckduckgo.com/ip3/${hostOf(url)}.ico`;
+
+/** Relative luminance of #rrggbb, 0 (black) to 1 (white). */
+function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** Small platform logo beside the platform name, in the brand's own colour. */
+function PlatformMark({ p, size = 13 }: { p: Profile; size?: number }) {
+  const [broken, setBroken] = useState(false);
+  if (p.glyph) {
+    // Black or white logos would vanish on one of the themes, so those follow the text colour.
+    const l = p.brand ? luminance(p.brand) : 0;
+    const plain = !p.brand || l < 0.02 || l > 0.9;
+    return (
+      <span className={plain ? "text-ink" : ""} style={plain ? undefined : { color: p.brand }}>
+        <Glyph path={p.glyph} size={size} />
+      </span>
+    );
+  }
+  if (broken) return null;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={favicon(p.url)} alt="" width={size} height={size} loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)} className="shrink-0 rounded-sm" />
+  );
+}
+
 function Avatar({ p, size = 44 }: { p: Profile; size?: number }) {
   const [broken, setBroken] = useState(false);
+  const [iconBroken, setIconBroken] = useState(false);
   const letter = (p.name ?? p.username ?? p.platform).trim().charAt(0).toUpperCase();
   if (!p.avatar || broken) {
+    // No profile photo: show the platform's logo the way its app icon looks.
+    if (p.glyph && p.brand) {
+      return (
+        <div
+          style={{ width: size, height: size, background: p.brand, color: luminance(p.brand) > 0.6 ? "#111" : "#fff" }}
+          className="grid shrink-0 place-items-center rounded-full"
+        >
+          <Glyph path={p.glyph} size={size * 0.48} />
+        </div>
+      );
+    }
+    if (!iconBroken) {
+      return (
+        <div style={{ width: size, height: size }} className="grid shrink-0 place-items-center rounded-full border border-line-strong bg-white">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={favicon(p.url)}
+            alt=""
+            width={size * 0.5}
+            height={size * 0.5}
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            onError={() => setIconBroken(true)}
+            onLoad={(e) => e.currentTarget.naturalWidth <= 1 && setIconBroken(true)}
+          />
+        </div>
+      );
+    }
     return (
       <div
         style={{ width: size, height: size }}
         className="grid shrink-0 place-items-center rounded-full border border-line-strong bg-panel-solid font-display text-xl text-accent"
       >
-        {p.glyph ? <Glyph path={p.glyph} size={size * 0.45} /> : letter}
+        {letter}
       </div>
     );
   }
@@ -67,7 +135,7 @@ function ProfileCard({ p, list }: { p: Profile; list?: boolean }) {
           <Avatar p={p} />
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-accent">
-              <Glyph path={p.glyph} size={12} />
+              <PlatformMark p={p} size={13} />
               <span className="truncate">{p.platform}</span>
               {p.verified && <Icon name="check" size={12} className="text-accent" aria-label="Verified" />}
               <span className="ml-auto rounded border border-line px-1.5 py-px text-[10px] text-ink-mute">{CATEGORY_LABEL[p.category] ?? p.category}</span>
