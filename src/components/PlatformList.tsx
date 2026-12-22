@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GlassInput } from "@zakisheriff/liquid-glass";
+import { keepTextSelectable } from "@/lib/text-press";
 import type { PlatformInfo } from "@/lib/engine";
 import { CATEGORY_LABEL } from "@/lib/format";
 
@@ -52,7 +53,7 @@ export default function PlatformList({ items: initial }: { items: Item[] }) {
 
   return (
     <div className="mt-6">
-      <div className="max-w-md">
+      <div className="max-w-md" onPointerDownCapture={keepTextSelectable}>
         <GlassInput type="search" value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ("")} placeholder="Find a platform" aria-label="Find a platform" />
       </div>
       <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Category">

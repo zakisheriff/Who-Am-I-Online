@@ -1,6 +1,7 @@
 "use client";
 
 import { GlassInput, GlassMenu, GlassSegmented } from "@zakisheriff/liquid-glass";
+import { keepTextSelectable } from "@/lib/text-press";
 import { CATEGORY_LABEL } from "@/lib/format";
 import Icon from "./Icon";
 
@@ -62,7 +63,7 @@ export default function Toolbar({
 
   return (
     <div className="no-print mb-4 flex flex-wrap items-center gap-2">
-      <div className="w-full min-w-0 sm:w-auto sm:flex-1 sm:max-w-72">
+      <div className="w-full min-w-0 sm:w-auto sm:flex-1 sm:max-w-72" onPointerDownCapture={keepTextSelectable}>
         <GlassInput type="search" value={filter} onChange={(e) => onFilter(e.target.value)} onClear={() => onFilter("")} placeholder="Filter results" aria-label="Filter results" />
       </div>
 
