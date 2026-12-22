@@ -46,28 +46,36 @@ export default function MatrixRain({ className = "" }: { className?: string }) {
       };
     };
 
+    /*
+     * Phones fire resize over and over while the page is pulled down or the address
+     * bar slides, changing only the height. Sizing a canvas wipes it, so the rain only
+     * restarts when the width changes, and otherwise grows without losing its columns.
+     */
     const resize = () => {
+      const box = canvas.parentElement ?? canvas;
+      const w = box.clientWidth;
+      const h = box.clientHeight;
+      if (!w || !h || (w === width && h <= height)) return;
+      const restart = w !== width;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = canvas.clientWidth;
-      height = canvas.clientHeight;
+      width = w;
+      height = h;
+      canvas.style.height = `${h}px`;
       canvas.width = width * dpr;
       canvas.height = height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.ceil(width / base);
-      cols = Array.from({ length: count }, () => makeColumn(true));
+      if (restart) cols = Array.from({ length: Math.ceil(width / base) }, () => makeColumn(true));
+      paint(!restart);
     };
 
-    const draw = (t: number) => {
-      raf = requestAnimationFrame(draw);
-      if (t - last < 33) return;
-      last = t;
+    const paint = (still = false) => {
       ctx.clearRect(0, 0, width, height);
 
       cols.forEach((c, i) => {
         const x = i * base;
         ctx.font = `${c.size}px "MS Gothic", "Hiragino Kaku Gothic Pro", monospace`;
-        c.y += c.speed * c.size * 0.35;
-        if (Math.random() < 0.06) c.trail[(Math.random() * c.length) | 0] = pick();
+        if (!still) c.y += c.speed * c.size * 0.35;
+        if (!still && Math.random() < 0.06) c.trail[(Math.random() * c.length) | 0] = pick();
 
         for (let k = 0; k < c.length; k++) {
           const y = c.y - k * c.size;
@@ -89,14 +97,16 @@ export default function MatrixRain({ className = "" }: { className?: string }) {
       });
     };
 
+    const draw = (t: number) => {
+      raf = requestAnimationFrame(draw);
+      if (t - last < 33) return;
+      last = t;
+      paint();
+    };
+
     resize();
     window.addEventListener("resize", resize);
-    if (reduce) {
-      draw(100);
-      cancelAnimationFrame(raf);
-    } else {
-      raf = requestAnimationFrame(draw);
-    }
+    if (!reduce) raf = requestAnimationFrame(draw);
 
     const onVis = () => {
       cancelAnimationFrame(raf);
@@ -111,5 +121,5 @@ export default function MatrixRain({ className = "" }: { className?: string }) {
     };
   }, []);
 
-  return <canvas ref={ref} aria-hidden className={`pointer-events-none h-full w-full ${className}`} />;
+  return <canvas ref={ref} aria-hidden className={`pointer-events-none block h-full w-full ${className}`} />;
 }
