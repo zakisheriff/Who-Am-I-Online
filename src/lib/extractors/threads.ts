@@ -13,7 +13,11 @@ export const threads: Extractor = {
   async run(u, { signal }) {
     const url = `https://www.threads.com/@${encodeURIComponent(u)}`;
     const r = await get(url, { signal, headers: { "User-Agent": DISCORD_UA }, timeout: 9000 });
-    if (!r || r.status !== 200) return null;
+    if (!r || r.status !== 200) {
+      // A timeout or refusal is not a "no": only a 404 is.
+      if (r?.status !== 404) markBlocked();
+      return null;
+    }
     if (r.text.includes('rel="canonical" href="https://www.threads.com/login"') || r.url.includes("/login")) {
       markBlocked();
       return null;
@@ -25,7 +29,10 @@ export const threads: Extractor = {
       markBlocked();
       return null;
     }
-    if (!title.toLowerCase().includes(`@${u.toLowerCase()}`)) return null;
+    if (!title.toLowerCase().includes(`@${u.toLowerCase()}`)) {
+      if (!/not found/i.test(title)) markBlocked();
+      return null;
+    }
 
     const nameMatch = title.match(/^(.+?)\s*\(@[^)]+\)/);
     const name = nameMatch ? decode(nameMatch[1]) : undefined;

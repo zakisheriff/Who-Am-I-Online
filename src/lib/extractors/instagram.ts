@@ -40,7 +40,7 @@ export const instagram: Extractor = {
       if (t && t.toLowerCase() !== "instagram" && !/login/i.test(t) && !r.url.includes("/accounts/login")) break;
     }
     if (!r || r.status !== 200) {
-      if (r && r.status !== 404) markBlocked();
+      if (r?.status !== 404) markBlocked();
       return null;
     }
     const title = m.title ?? "";
@@ -49,7 +49,10 @@ export const instagram: Extractor = {
       return null;
     }
     if (/page not found/i.test(title)) return null;
-    if (!title.toLowerCase().includes(`@${u.toLowerCase()}`) && !r.text.includes(`instagram.com/${u}/`)) return null;
+    if (!title.toLowerCase().includes(`@${u.toLowerCase()}`) && !r.text.includes(`instagram.com/${u}/`)) {
+      markBlocked();
+      return null;
+    }
 
     const nameMatch = title.match(/^(.+?)\s*\(@[^)]+\)/);
     const name = nameMatch ? decode(nameMatch[1]) : undefined;
