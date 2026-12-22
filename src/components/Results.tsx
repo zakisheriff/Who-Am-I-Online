@@ -7,7 +7,7 @@ import { summarize, type Summary } from "@/lib/summary";
 import type { Profile } from "@/lib/types";
 import ProfileCard from "./ProfileCard";
 import BrokerExposure from "./BrokerExposure";
-import CheckYourself from "./CheckYourself";
+import CheckYourself, { unconfirmed, UnconfirmedCard } from "./CheckYourself";
 import Coverage from "./Coverage";
 import Masonry from "./Masonry";
 import { summaryItems } from "./SummaryPanels";
@@ -60,6 +60,14 @@ export default function Results({ state, summary }: { state: SearchState; summar
     return list.sort(by[sort]).map(({ p }) => p);
   }, [state.profiles, cats, q, sort]);
 
+  const unsure = useMemo(
+    () =>
+      unconfirmed(state).filter(
+        (m) => (!cats.length || cats.includes(m.category)) && (!q || `${m.platform} ${m.username} ${m.category}`.toLowerCase().includes(q)),
+      ),
+    [state, cats, q],
+  );
+
   const visibleSummary = useMemo(() => (q || cats.length ? summarize(shown) : summary), [q, cats.length, shown, summary]);
 
   const onExport = (k: "print" | "text" | "csv" | "json") => {
@@ -103,12 +111,16 @@ export default function Results({ state, summary }: { state: SearchState; summar
           items={[
             ...summaryItems(visibleSummary, filter, setFilter),
             ...shown.map((p) => ({ key: p.url, weight: cardWeight(p), node: <ProfileCard p={p} /> })),
+            ...unsure.map((m) => ({ key: m.url, weight: 130, node: <UnconfirmedCard item={m} /> })),
           ]}
         />
       ) : (
         <div className="mx-auto max-w-3xl">
           {shown.map((p) => (
             <ProfileCard key={p.url} p={p} list />
+          ))}
+          {unsure.map((m) => (
+            <UnconfirmedCard key={m.url} item={m} list />
           ))}
         </div>
       )}
