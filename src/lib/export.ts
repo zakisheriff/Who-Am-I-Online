@@ -3,7 +3,6 @@ import type { Profile } from "./types";
 
 const COLS: [string, (p: Profile) => string | number | undefined][] = [
   ["platform", (p) => p.platform],
-  ["category", (p) => p.category],
   ["url", (p) => p.url],
   ["username", (p) => p.username],
   ["name", (p) => p.name],
@@ -47,7 +46,7 @@ export function toText(q: string, profiles: Profile[]) {
   const lines = [`Digital footprint for ${q}`, `${profiles.length} profiles · ${new Date().toUTCString()}`, ""];
   for (const p of profiles) {
     lines.push(`[${p.platform}] ${p.url}`);
-    for (const [k, f] of COLS.slice(3)) {
+    for (const [k, f] of COLS.slice(2)) {
       const v = f(p);
       if (v !== undefined && v !== "") lines.push(`  ${k}: ${k === "joined" || k === "last_active" ? date(String(v)) : v}`);
     }

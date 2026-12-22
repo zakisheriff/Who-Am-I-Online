@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import type { Miss, SearchState } from "@/hooks/useSearch";
-import { CATEGORY_LABEL } from "@/lib/format";
 
 type Row = { platform: string; category: string; url?: string; state: "found" | "none" | "blocked" };
 
@@ -80,7 +79,6 @@ export default function Coverage({ state }: { state: SearchState }) {
                 ) : (
                   <span className="truncate text-ink-dim">{r.platform}</span>
                 )}
-                <span className="ml-auto shrink-0 text-[10px] text-ink-mute">{CATEGORY_LABEL[r.category] ?? r.category}</span>
               </li>
             ))}
           </ul>

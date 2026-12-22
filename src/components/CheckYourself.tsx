@@ -2,7 +2,6 @@
 
 import { useMemo } from "react";
 import type { SearchState } from "@/hooks/useSearch";
-import { CATEGORY_LABEL } from "@/lib/format";
 import { brandFor, glyphFor } from "@/lib/icons";
 import type { Category } from "@/lib/types";
 import { Glyph } from "./Icon";
@@ -49,7 +48,6 @@ export function UnconfirmedCard({ item, list }: { item: Unconfirmed; list?: bool
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-accent">
             <span className="truncate">{item.platform}</span>
-            <span className="ml-auto rounded-full border border-line px-2 py-0.5 text-[10px] text-ink-mute">{CATEGORY_LABEL[item.category] ?? item.category}</span>
           </div>
           <h3 className="mt-0.5 truncate text-[15px] font-semibold text-ink">
             <a href={item.url} target="_blank" rel="noreferrer noopener" className="after:absolute after:inset-0 after:content-['']">

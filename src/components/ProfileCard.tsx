@@ -2,7 +2,7 @@
 
 import { memo, useState } from "react";
 import { deleteUrl } from "@/lib/deletion";
-import { CATEGORY_LABEL, compact, date, hostname } from "@/lib/format";
+import { compact, date, hostname } from "@/lib/format";
 import type { Profile } from "@/lib/types";
 import Icon, { Glyph } from "./Icon";
 
@@ -115,6 +115,7 @@ function ProfileCard({ p, list }: { p: Profile; list?: boolean }) {
   const [bioOpen, setBioOpen] = useState(false);
   const [bannerBroken, setBannerBroken] = useState(false);
   const fields = p.fields ?? [];
+  const breach = p.site === "xposedornot-email";
   const facts = [
     p.location && { icon: "pin" as const, label: "Location", value: p.location },
     p.email && { icon: "mail" as const, label: "Email", value: p.email, href: `mailto:${p.email}` },
@@ -138,11 +139,10 @@ function ProfileCard({ p, list }: { p: Profile; list?: boolean }) {
               <PlatformMark p={p} size={13} />
               <span className="truncate">{p.platform}</span>
               {p.verified && <Icon name="check" size={12} className="text-accent" aria-label="Verified" />}
-              <span className="ml-auto rounded-full border border-line px-2 py-0.5 text-[10px] text-ink-mute">{CATEGORY_LABEL[p.category] ?? p.category}</span>
             </div>
             <h3 className="mt-0.5 truncate text-[15px] font-semibold text-ink">
               <a href={p.url} target="_blank" rel="noreferrer noopener" aria-label={`Open ${p.platform} profile`} className="after:absolute after:inset-0 after:z-[1] after:content-['']">
-                {p.name ?? p.username ?? hostname(p.url)}
+                {p.name ?? p.username ?? (breach ? "Found in a data breach" : p.site.endsWith("-email") ? "Registered with this email" : p.platform)}
               </a>
             </h3>
             {p.username && <p className="truncate text-xs text-ink-dim">@{p.username}</p>}
@@ -217,7 +217,7 @@ function ProfileCard({ p, list }: { p: Profile; list?: boolean }) {
 
         <div className="mt-3 flex items-center justify-between border-t border-line pt-2.5 text-[11px]">
           <span className="truncate text-ink-mute">{hostname(p.url)}</span>
-          <a
+          {!breach && <a
             href={deleteUrl(p.site, p.platform)}
             target="_blank"
             rel="noreferrer noopener"
@@ -225,7 +225,7 @@ function ProfileCard({ p, list }: { p: Profile; list?: boolean }) {
           >
             <Icon name="trash" size={11} />
             Remove account
-          </a>
+          </a>}
         </div>
       </div>
     </article>
