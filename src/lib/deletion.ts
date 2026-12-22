@@ -38,7 +38,8 @@ const DELETE: Record<string, string> = {
   "c:Facebook": "https://www.facebook.com/help/delete_account",
   "c:Instagram": "https://accountscenter.instagram.com/personal_info/account_ownership/",
   "c:TikTok": "https://www.tiktok.com/setting/account",
-  "c:Twitter": "https://x.com/settings/deactivate",
+  x: "https://x.com/settings/deactivate",
+  "gmail-provider": "https://myaccount.google.com/delete-services-or-account",
   "c:LinkedIn": "https://www.linkedin.com/psettings/close-account",
   "c:Pinterest": "https://www.pinterest.com/settings/account-settings",
   "c:Spotify": "https://support.spotify.com/close-account/",
@@ -46,6 +47,13 @@ const DELETE: Record<string, string> = {
   "c:Imgur": "https://imgur.com/account/settings",
 };
 
+/** The same pages by platform name, since one platform can be found by several checks. */
+const BY_NAME = new Map(Object.entries(DELETE).map(([k, url]) => [k.replace(/^c:/, "").toLowerCase(), url]));
+
 export function deleteUrl(site: string, platform: string) {
-  return DELETE[site] ?? `https://duckduckgo.com/?q=${encodeURIComponent(`how to delete ${platform} account`)}`;
+  return (
+    DELETE[site.replace(/-email$/, "")] ??
+    BY_NAME.get(platform.toLowerCase()) ??
+    `https://www.google.com/search?q=${encodeURIComponent(`how to delete ${platform} account`)}`
+  );
 }
