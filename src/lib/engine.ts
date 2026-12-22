@@ -6,6 +6,7 @@ import { gravatarProfile, type GravatarEntry } from "./extractors/gravatar";
 import { checkTrace, getJson } from "./http";
 import { brandFor, glyphFor } from "./icons";
 import { placeName } from "./place";
+import { isRegistered, REGISTERED } from "./registered";
 import { probe } from "./probe";
 import { SITES } from "./sites";
 import type { Category, Mode, Profile, StreamEvent } from "./types";
@@ -257,6 +258,16 @@ function emailTasks(email: string): Task[] {
         };
       },
     },
+    ...REGISTERED.map(
+      (s): Task => ({
+        key: `${s.id}-email`,
+        platform: `${s.name} (email)`,
+        category: s.category,
+        url: s.url,
+        run: async (signal) =>
+          (await isRegistered(s, lower, signal)) ? { site: `${s.id}-email`, platform: s.name, category: s.category, url: s.url, email: lower } : null,
+      }),
+    ),
     ...(/@(gmail|googlemail)\.com$/.test(lower)
       ? [
           {
