@@ -2,7 +2,7 @@ export const SITE = {
   url: "https://whoamionline.theatom.lk",
   name: "Who Am I Online",
   short: "whoami.online",
-  tagline: "Free digital footprint search",
+  tagline: "Free Digital Footprint Search",
   description:
     "Search a username, email or phone number across 250+ top sites and see every public profile tied to it: social, dating, gaming, adult, forums, tech and work. Free, no sign up, nothing stored.",
   author: "The Atom",
