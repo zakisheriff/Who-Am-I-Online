@@ -4,7 +4,7 @@ import { GlassButton } from "@zakisheriff/liquid-glass";
 import { usePathname, useRouter } from "next/navigation";
 import { siGithub } from "simple-icons";
 import { SITE } from "@/lib/site";
-import Icon, { Glyph } from "./Icon";
+import { Glyph } from "./Icon";
 
 /** Away from home, a Search button leads back. Home needs none (Blog is in the footer). */
 export function PageLink() {
@@ -22,10 +22,7 @@ export function PageLink() {
         router.push(to);
       }}
     >
-      <span className="inline-flex items-center gap-1.5">
-        Search
-        <Icon name="search" size={15} />
-      </span>
+      Search
     </GlassButton>
   );
 }
