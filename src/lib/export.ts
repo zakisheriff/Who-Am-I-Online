@@ -72,7 +72,7 @@ export function exportPrint(q: string, profiles: Profile[]) {
     )
     .join("");
   w.document.write(`<!doctype html><title>Footprint report · ${esc(q)}</title>
-<style>body{font:13px ui-monospace,monospace;margin:32px;color:#111}h1{font-size:20px}table{border-collapse:collapse;width:100%}td{border-top:1px solid #ddd;padding:8px;vertical-align:top}a{color:#0a7d2c;word-break:break-all}</style>
+<style>body{font:13px -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,system-ui,sans-serif;margin:32px;color:#111}h1{font-size:20px}table{border-collapse:collapse;width:100%}td{border-top:1px solid #ddd;padding:8px;vertical-align:top}a{color:#0a7d2c;word-break:break-all}</style>
 <h1>Digital footprint report: ${esc(q)}</h1><p>${profiles.length} profiles found · ${new Date().toUTCString()}</p><table>${rows}</table>
 <script>setTimeout(()=>print(),300)</script>`);
   w.document.close();

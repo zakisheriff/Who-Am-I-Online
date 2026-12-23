@@ -213,7 +213,7 @@ npm run start
 ### Styling & Assets
 - **Tailwind CSS v4** (`@tailwindcss/turbopack`)
 - **@zakisheriff/liquid-glass** - Glassmorphism UI primitives
-- **Fontsource** (`Anton`, `JetBrains Mono`, `Oswald`, `VT323`)
+- **Device fonts** (San Francisco, Segoe UI, Roboto)
 - **simple-icons** - Brand & platform vector glyphs
 - **Vercel Analytics & Speed Insights**
 
