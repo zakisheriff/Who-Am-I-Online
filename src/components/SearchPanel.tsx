@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { keepTextSelectable } from "@/lib/text-press";
 import type { Mode } from "@/lib/types";
 import { GlassButton, GlassInput, GlassSegmented } from "@zakisheriff/liquid-glass";
 import { useTheme } from "@/lib/theme";
@@ -93,7 +92,7 @@ export default function SearchPanel({
       </div>
 
       <div className="flex items-stretch">
-        <div className="search-field relative min-w-0 flex-1" onPointerDownCapture={keepTextSelectable}>
+        <div className="search-field relative min-w-0 flex-1">
           <GlassInput
             key={tint}
             ref={input}
