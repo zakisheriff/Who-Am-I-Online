@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { GlassInput } from "@zakisheriff/liquid-glass";
 import type { Miss, SearchState } from "@/hooks/useSearch";
+import GlassChip from "./GlassChip";
 
 type Row = { platform: string; category: string; url?: string; state: "found" | "none" | "blocked" };
 
@@ -43,26 +45,20 @@ export default function Coverage({ state }: { state: SearchState }) {
           <div className="mb-3 flex flex-wrap items-center gap-2">
             <div className="flex w-full flex-wrap gap-2" role="tablist" aria-label="Show">
               {TABS.map((t, i) => (
-                <button
+                <GlassChip
                   key={t}
+                  selected={i === tab}
                   role="tab"
                   aria-selected={i === tab}
                   onClick={() => setTab(i)}
-                  className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
-                    i === tab ? "border-accent bg-accent text-on-accent" : "border-line text-ink-dim hover:border-line-strong hover:text-accent"
-                  }`}
                 >
                   {t}
-                </button>
+                </GlassChip>
               ))}
             </div>
-            <input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Find a platform"
-              aria-label="Find a platform"
-              className="h-8 min-w-0 flex-1 rounded-full border border-line bg-transparent px-3.5 text-[16px] text-ink outline-none placeholder:text-ink-mute focus:border-line-strong sm:max-w-60"
-            />
+            <div className="min-w-0 flex-1 sm:max-w-60">
+              <GlassInput type="search" value={q} onChange={(e) => setQ(e.target.value)} onClear={() => setQ("")} placeholder="Find a platform" aria-label="Find a platform" />
+            </div>
             <span className="text-xs text-ink-mute">{list.length.toLocaleString("en-US")} shown</span>
           </div>
           <ul className="grid max-h-[60vh] grid-cols-1 gap-x-4 overflow-auto pr-1 text-xs sm:grid-cols-2 lg:grid-cols-4">

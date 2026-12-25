@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { BROKERS } from "@/lib/brokers";
 import type { Profile } from "@/lib/types";
+import GlassChip from "./GlassChip";
 import Icon from "./Icon";
 
 type LeakedPhone = {
@@ -92,24 +93,19 @@ export default function BrokerExposure({ profiles }: { profiles: Profile[] }) {
               </div>
               <div className="flex items-center gap-2 text-xs">
                 <span className="text-ink-dim">Is this yours?</span>
-                <button
-                  type="button"
+                <GlassChip
+                  selected={state === "mine"}
+                  tint="var(--danger)"
                   onClick={() => setConfirm((c) => ({ ...c, [item.number]: "mine" }))}
-                  className={`rounded-full border px-3 py-1 transition-colors ${
-                    state === "mine" ? "border-danger text-danger" : "border-line text-ink-dim hover:border-line-strong hover:text-ink"
-                  }`}
                 >
                   Yes, mine
-                </button>
-                <button
-                  type="button"
+                </GlassChip>
+                <GlassChip
+                  selected={state === "not-mine"}
                   onClick={() => setConfirm((c) => ({ ...c, [item.number]: "not-mine" }))}
-                  className={`rounded-full border px-3 py-1 transition-colors ${
-                    state === "not-mine" ? "border-accent text-accent" : "border-line text-ink-dim hover:border-line-strong hover:text-ink"
-                  }`}
                 >
                   Not mine
-                </button>
+                </GlassChip>
               </div>
               {state === "mine" && (
                 <p className="w-full text-xs text-danger">

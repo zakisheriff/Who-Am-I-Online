@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GlassInput } from "@zakisheriff/liquid-glass";
 import type { PlatformInfo } from "@/lib/engine";
+import GlassChip from "./GlassChip";
 import { CATEGORY_LABEL } from "@/lib/format";
 
 type Item = PlatformInfo & { hidden?: boolean };
@@ -57,8 +58,9 @@ export default function PlatformList({ items: initial }: { items: Item[] }) {
       </div>
       <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Category">
         {tabs.map((c, i) => (
-          <button
+          <GlassChip
             key={c}
+            selected={i === tab}
             role="tab"
             aria-selected={i === tab}
             onClick={(e) => {
@@ -80,13 +82,10 @@ export default function PlatformList({ items: initial }: { items: Item[] }) {
               onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
               style: { WebkitTouchCallout: "none", userSelect: "none" } as React.CSSProperties,
             })}
-            className={`rounded-full border px-3 py-1.5 text-xs transition-colors ${
-              i === tab ? "border-accent bg-accent text-on-accent" : "border-line text-ink-dim hover:border-line-strong hover:text-accent"
-            }`}
           >
             {c === "all" ? "All" : (CATEGORY_LABEL[c] ?? c)}{" "}
             <span className="opacity-70">{c === "all" ? items.length : counts.find(([k]) => k === c)?.[1]}</span>
-          </button>
+          </GlassChip>
         ))}
       </div>
       <p className="mt-4 text-xs text-ink-mute">{shown.length.toLocaleString("en-US")} shown</p>

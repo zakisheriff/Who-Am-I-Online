@@ -271,6 +271,12 @@ select {
   text-transform: uppercase;
 }
 
+.glass-chip {
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 [data-skin="matrix"] {
   --lg-fg: var(--ink);
   --lg-fg-muted: var(--ink-dim);
